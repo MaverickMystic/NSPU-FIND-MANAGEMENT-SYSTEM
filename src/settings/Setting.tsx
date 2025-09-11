@@ -10,7 +10,7 @@ const Setting = () => {
       <SideBar />
 
       {/* Main Content */}
-      <div className="flex-1 bg-bg-color overflow-auto p-4">
+      <div className="flex-1 bg-bg-button overflow-auto p-4">
         <NavBar/>
         <Outlet />
       </div>

@@ -17,10 +17,11 @@ module.exports = {
         "bg-color": "#FFFFFF",//background
         "card": "#5AAAC7",
         "bg-button": "#7FC8DF",//searchbar outline/button and sidebar hover
-        "text": "#5AAAC7",//sidebar
+        "text": "#468BA5",//sidebar
         "dark": "#FFFFFF",
         "green": "#2288A8",
-        "light": "#"
+        "light": "#",
+        "hover":"#96D3E5"
       }
     },
   },

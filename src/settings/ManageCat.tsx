@@ -153,7 +153,7 @@ const ManageCat = () => {
         {/* categoryList */}
         <div className="w-full">
           <h1 className="font-medium text-md mt-3 mb-4">Category List</h1>
-          {CategoryData.map((n) => (
+          {CategoryData?.map((n) => (
             <div
               key={n.id}
               className={`flex flex-col w-2/3 mb-3 cursor-pointer hover:bg-card hover:shadow-lg border border-gray-600 rounded-lg p-3 ${

@@ -60,7 +60,7 @@ const NotiBar = ({ onClose }: NotiBarProps) => {
         {history
           ?.slice() // create a copy
           .sort((a, b) => b.sent_at.localeCompare(a.sent_at)) // newest first
-          .map((item) => (
+          ?.map((item) => (
             <Link
               key={item.id}
               to={`/detail/${item.file_id}`}

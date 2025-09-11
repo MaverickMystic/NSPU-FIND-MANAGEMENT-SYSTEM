@@ -102,7 +102,7 @@ if (existingUserData && existingUserData.length > 0) {
           {/* //intro */}
           <div>
             <h1 className="font-bold font-pixel text-xl m-2">
-              REMAINDER FOR U
+              NSPU
             </h1>
           </div>
 

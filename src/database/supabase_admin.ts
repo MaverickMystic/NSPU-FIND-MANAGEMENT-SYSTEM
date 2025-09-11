@@ -7,8 +7,6 @@ if (!supabaseUrl || !supabaseKey) {
   throw new Error('Missing Supabase environment variables');
 }
 
-const supabaseAdmin = createClient(supabaseUrl, supabaseKey,{
-  auth:{persistSession:true,autoRefreshToken:false}
-});
+const supabaseAdmin = createClient(supabaseUrl, supabaseKey);
 
 export default supabaseAdmin;

@@ -36,11 +36,11 @@ export default function CustomAlert({
     <div className="fixed top-4 right-4 z-50 flex justify-end">
       <div
         ref={alertRef}
-        className="bg-white/90 backdrop-blur-md border border-gray-200 shadow-2xl 
-                   text-gray-800 w-80 px-4 py-3 rounded-2xl 
+        className="bg-text backdrop-blur-md border border-gray-200 shadow-xl 
+                   text-gray-800 w-80 px-4 py-2 rounded-md 
                    flex flex-col items-center space-y-2"
       >
-        <h2 className="text-lg font-semibold">{message}</h2>
+        <h2 className="text-md font-semibold">{message}</h2>
       </div>
     </div>
   );

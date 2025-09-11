@@ -2,6 +2,7 @@ import { useBox } from "../utils/FileContext";
 import FileBar from "../components/fileBar";
 import React, { useState } from "react";
 import NewFileBox from "../components/NewFileBox";
+import CategoryBar from "../components/categoryBar";
 
 const Inbox = () => {
 
@@ -15,7 +16,10 @@ const Inbox = () => {
           INBOX
         </button>
       </div>
-      <FileBar  filter={filter}/>
+      {/* <FileBar  filter={filter}/> */}
+      <div>
+        <CategoryBar inbo={filter}/>
+      </div>
     </div>
   );
 };

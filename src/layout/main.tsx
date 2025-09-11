@@ -2,29 +2,33 @@ import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import SideBar from "../components/SideBar";
 import Nav from "../components/Nav";
-import { useUser } from "../hooks/useUser";
+
 import supabase from "../database/supabase_client";
+import { useCurrentUser } from "../utils/UserDetailContext";
 
 const Main = () => {
-  const { data: currentUser, error: currentUsererror, isLoading } = useUser();
+  const {id}=useCurrentUser();
   const [remainder, setRemainder] = useState<any>([]);
 
-  useEffect(() => {
-    if (currentUsererror) alert(currentUsererror.message ?? currentUsererror);
-  }, [currentUsererror]);
+
 
   useEffect(() => {
-    if (!isLoading && currentUser) {
-      const run = async () => {
+    if (id) {
+      const generalnoti = async () => {
         const remainderList = await fetchReminders();
         await checkNotification(remainderList);
       };
-
+      const newfilenoti=async()=>{
+        const remainderList=await fetchReminders();
+        await checkNewFileNoti(remainderList);
+      }
       const fetchReminders = async () => {
         const { data: data_reminder, error } = await supabase
           .from("notifications")
-          .select(`id,one_day,two_day,three_day,four_day,five_day,files(duedate,name,id)`)
-          .eq("user_id", currentUser.id);
+          .select(
+            `id,one_day,two_day,three_day,four_day,five_day,due,newfile,files(duedate,name,id)`
+          )
+          .eq("user_id", id);
         if (error) {
           console.log("Error fetching remainder", error);
           return [];
@@ -32,6 +36,40 @@ const Main = () => {
         setRemainder(data_reminder || []);
         return data_reminder || [];
       };
+      const checkNewFileNoti=async(remainderList:any)=>{
+      for(const remainder of remainderList){
+           const file = remainder.files;  
+        if(remainder.newfile){
+          if(window.electronAPI?.notify){
+            await window.electronAPI.notify({
+              title:"New File added",
+              body:`${file.name} is added to your department`
+            })
+          }
+
+        //update the newfile to false in notifications table
+        
+        const { error } = await supabase
+                .from("notifications")
+                .update({ newfile: false })
+                .eq("id", remainder.id);
+              if (error) {
+                alert("something went wrong with noti");
+                console.log("error", error);
+              }
+              else{
+                const { error: history_error } = await supabase
+                .from("notification_history")
+                .insert({
+                  user_id: id,
+                  file_id: file.id,
+                  title: `${file.name} (New File added)`,
+                  body: `${file.name} is added to your department`,
+                });
+              }
+        }
+      }
+      }
 
       const checkNotification = async (remainderList: any[]) => {
         const now = Date.now();
@@ -49,131 +87,186 @@ const Main = () => {
           if (hourLeft > 0) {
             if (hourLeft <= 24 && !remainder.one_day) {
               if (window.electronAPI?.notify) {
+          
                 await window.electronAPI.notify({
                   title: "1 day left",
-                  body: `${file.name} is about to due in less than 1 day`
+                  body: `${file.name} is about to due in less than 1 day`,
                 });
               }
-              const {error}=await supabase
+              const { error } = await supabase
                 .from("notifications")
                 .update({ one_day: true })
                 .eq("id", remainder.id);
-                if(error){
-                  alert("hiiiiii")
-                  console.log("error",error)
-                }
-              const {error:history_error} = await supabase.from("notification_history").insert({
-                user_id: currentUser.id,
-                file_id: file.id,
-                title: `${file.name} (1 day left)`,
-                body: `${file.name} is about to due in less than 1 day`
-              })
-              if(history_error){
-                console.log("Fialed to add history")
+              if (error) {
+                alert("hiiiiii");
+                console.log("error", error);
               }
-            }
-            else if(hourLeft <= 48 && !remainder.two_day && !remainder.one_day ){
+              const { error: history_error } = await supabase
+                .from("notification_history")
+                .insert({
+                  user_id:id,
+                  file_id: file.id,
+                  title: `${file.name} (1 day left)`,
+                  body: `${file.name} is about to due in less than 1 day`,
+                });
+              if (history_error) {
+                console.log("Fialed to add history");
+              }
+
+              
+            } else if (
+              hourLeft <= 48 &&
+              !remainder.two_day &&
+              !remainder.one_day
+            ) {
               if (window.electronAPI?.notify) {
                 await window.electronAPI.notify({
                   title: "2 days left",
-                  body: `${file.name}will be due in 2 days`
+                  body: `${file.name}will be due in 2 days`,
                 });
               }
               await supabase
                 .from("notifications")
                 .update({ two_day: true })
                 .eq("id", remainder.id);
-              const {error:history_error} = await supabase.from("notification_history").insert({
-                user_id: currentUser.id,
-                file_id: file.id,
-                title: `${file.name} (2 days left)`,
-                body: `${file.name} is about to due in less than 2 days`
-              })
-              if(history_error){
-                console.log("Fialed to add history")
+              const { error: history_error } = await supabase
+                .from("notification_history")
+                .insert({
+                  user_id: id,
+                  file_id: file.id,
+                  title: `${file.name} (2 days left)`,
+                  body: `${file.name} is about to due in less than 2 days`,
+                });
+              if (history_error) {
+                console.log("Fialed to add history");
               }
-            }
-            else if(hourLeft<= 72 && !remainder.three_day && !remainder.two_day && !remainder.one_day ){
+            } else if (
+              hourLeft <= 72 &&
+              !remainder.three_day &&
+              !remainder.two_day &&
+              !remainder.one_day
+            ) {
               if (window.electronAPI?.notify) {
                 await window.electronAPI.notify({
                   title: "3 days left",
-                  body: `${file.name}will be due in 3 days`
+                  body: `${file.name}will be due in 3 days`,
                 });
               }
               await supabase
                 .from("notifications")
                 .update({ three_day: true })
                 .eq("id", remainder.id);
-              const {error:history_error} = await supabase.from("notification_history").insert({
-                user_id: currentUser.id,
-                file_id: file.id,
-                title: `${file.name} (3 days left)`,
-                body: `${file.name} is about to due in less than 3 days`
-              })
-              if(history_error){
-                console.log("Fialed to add history")
+              const { error: history_error } = await supabase
+                .from("notification_history")
+                .insert({
+                  user_id: id,
+                  file_id: file.id,
+                  title: `${file.name} (3 days left)`,
+                  body: `${file.name} is about to due in less than 3 days`,
+                });
+              if (history_error) {
+                console.log("Fialed to add history");
               }
-            }
-            else if(hourLeft<= 96 && !remainder.four_day && !remainder.three_day && !remainder.two_day && !remainder.one_day){
+            } else if (
+              hourLeft <= 96 &&
+              !remainder.four_day &&
+              !remainder.three_day &&
+              !remainder.two_day &&
+              !remainder.one_day
+            ) {
               if (window.electronAPI?.notify) {
                 await window.electronAPI.notify({
                   title: "4 days left",
-                  body: `${file.name}will be due in 4 days`
+                  body: `${file.name}will be due in 4 days`,
                 });
               }
               await supabase
                 .from("notifications")
                 .update({ four_day: true })
                 .eq("id", remainder.id);
-              const {error:history_error} = await supabase.from("notification_history").insert({
-                user_id: currentUser.id,
-                file_id: file.id,
-                title: `${file.name} (4 days left)`,
-                body: `${file.name} is about to due in less than 4 days`
-              })
-              if(history_error){
-                console.log("Fialed to add history")
+              const { error: history_error } = await supabase
+                .from("notification_history")
+                .insert({
+                  user_id: id,
+                  file_id: file.id,
+                  title: `${file.name} (4 days left)`,
+                  body: `${file.name} is about to due in less than 4 days`,
+                });
+              if (history_error) {
+                console.log("Fialed to add history");
               }
-            }
-            else if(hourLeft<= 120 && !remainder.five_day && !remainder.four_day && !remainder.three_day && !remainder.two_day && !remainder.one_day){
+            } else if (
+              hourLeft <= 120 &&
+              !remainder.five_day &&
+              !remainder.four_day &&
+              !remainder.three_day &&
+              !remainder.two_day &&
+              !remainder.one_day
+            ) {
               if (window.electronAPI?.notify) {
                 await window.electronAPI.notify({
                   title: "5 days left",
-                  body: `${file.name}will be due in 5 days`
+                  body: `${file.name}will be due in 5 days`,
                 });
               }
               await supabase
                 .from("notifications")
                 .update({ five_day: true })
                 .eq("id", remainder.id);
-              const {error:history_error} = await supabase.from("notification_history").insert({
-                user_id: currentUser.id,
-                file_id: file.id,
-                title:`${file.name} (5 days left)`,
-                body: `${file.name} is about to due in less than 5 days`
-              })
-              if(history_error){
-                console.log("Fialed to add history")
+              const { error: history_error } = await supabase
+                .from("notification_history")
+                .insert({
+                  user_id:id,
+                  file_id: file.id,
+                  title: `${file.name} (5 days left)`,
+                  body: `${file.name} is about to due in less than 5 days`,
+                });
+              if (history_error) {
+                console.log("Fialed to add history");
               }
             }
-          }else if(remainder.one_day === true){
-            const {error: deleteError} = await supabase.from("notifications").delete().eq("id",remainder.id)
-            if(deleteError){
-              alert(deleteError);
-              console.log("deleteerror",deleteError)
+          } else {
+            if (!remainder.due) {
+              if (window.electronAPI?.notify) {
+                await window.electronAPI.notify({
+                  title: `${file.name}`,
+                  body: `${file.name} is already due`,
+                });
+                const { error: history_error } = await supabase
+                  .from("notification_history")
+                  .insert({
+                    user_id: id,
+                    file_id: file.id,
+                    title: `${file.name} `,
+                    body: `${file.name} is already due`,
+                  });
+                if (history_error) {
+                  alert("hiiiiii");
+                  console.log("error", history_error);
+                }
+                const { error: delete_error } = await supabase
+                  .from("notifications")
+                  .delete()
+                  .eq("file_id", file.id);
+              }
             }
           }
         }
       };
-      run();
-      const fetchInterval = setInterval(run,1000*30);
-      return () => clearInterval(fetchInterval)
+      newfilenoti();
+      const newfileInterval=setInterval(newfilenoti,1000*30);
+     
+      generalnoti();
+      const fetchInterval = setInterval(generalnoti, 1000 * 30);
+      return () =>{
+clearInterval(fetchInterval);
+clearInterval(newfileInterval);
+      } 
     }
-  }, [isLoading,currentUser]);
+  }, [id]);
 
-    useEffect(() => {
-    // console.log("reminders updated:", remainder);
-  }, [remainder]);
+
+     
 
   return (
     <div id="root" className="flex h-screen w-full overflow-hidden">
@@ -181,7 +274,7 @@ const Main = () => {
       <SideBar />
 
       {/* Main Content */}
-      <div className="flex-1 bg-bg-color overflow-auto p-4">
+      <div className="flex-1 bg-bg-button overflow-auto p-4">
         <Nav />
         <Outlet />
       </div>

@@ -39,12 +39,16 @@ const Login = () => {
       setStatus("");
       Setmessage("Invalid Credentials");
       setShowAlert(true);
+      console.log('error on logggin ')
     } else {
       // alert("Welcome to our app");
+      console.log("error in i odn't know")
       Setmessage("WELCOME TO OUR APP");
+
       setShowAlert(true);
       
     }
+    console.log("what d fuck happen")
   };
 
   return (
@@ -55,7 +59,7 @@ const Login = () => {
           {/* //intro */}
           <div>
             <h1 className="font-bold font-pixel text-xl m-2">
-              REMAINDER FOR U
+              NSPU
             </h1>
           </div>
 

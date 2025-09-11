@@ -73,7 +73,7 @@ function createWindow() {
   });
 
   mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY);
-  mainWindow.webContents.openDevTools();
+  //mainWindow.webContents.openDevTools();
 
   mainWindow.on("close", (event) => {
     if (!isQuitting) {
@@ -96,7 +96,7 @@ app.whenReady().then(() => {
   createWindow();
   app.setAsDefaultProtocolClient("myapp");
   // App name for macOS menu bar
-  app.setName("yuyu");
+  app.setName("NSPU");
 
   // Hide dock icon on macOS
   // if (process.platform === "darwin") {
@@ -192,6 +192,8 @@ ipcMain.handle("notify", (_event, data: { title: string; body: string }) => {
   const options: Electron.NotificationConstructorOptions = {
     title: data.title,
     body: data.body,
+    // icon: '../assets/nspu.png'
+    replyPlaceholder:"reply"
   };
 
   new Notification(options).show();

@@ -12,6 +12,7 @@ import { useFile } from "../hooks/useFile";
 import { useCategory } from "../hooks/useCategory";
 import { useDepartment } from "../hooks/useDepartment";
 import CustomAlert from "./CustomAlert";
+import { useAllUser } from "../hooks/useAllUser";
 
 type FileRow = {
   id: string;
@@ -43,7 +44,7 @@ const NewFileBox = () => {
   const { refetch } = useFile();
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-
+  const { isLoading: UserLoading, data: AllUser } = useAllUser();
   const {
     data: Cdata,
     error: Cerror,
@@ -62,6 +63,13 @@ const NewFileBox = () => {
   } = useForm<newFile>({
     resolver: zodResolver(newFileSchema),
   });
+  const selectedInOut = watch("inboxoroutbox");
+     useEffect(() => {
+  if (selectedInOut === "school") {
+    const allDeptIds = Ddata?.map((d) => d.id); // all department ids
+    setValue("department_ids", allDeptIds);
+  }
+}, [selectedInOut, setValue, Ddata]);
   const selectedDepartments: string[] = (watch("department_ids") ||
     []) as string[];
 
@@ -92,17 +100,17 @@ const NewFileBox = () => {
 
       console.log(data.category_id);
 
-      const department_name = Ddata.find(
-        (d) => d.id === data.department_ids
-      )?.name;
+      //const department_name = Ddata.find(
+      //   d => (data.department_ids || []).includes(d.id)
+      // )?.name;
 
       const categoryName = Cdata.find((c) => c.id === data.category_id)?.name;
 
       if (!fileBuffer) {
         alert("Please choose a file first");
       }
-      const filepath = data.name;
-      const filename = filepath.split("/").pop();
+      const filename = filePath.split(/[/\\]/).pop();
+
       const uniquefilename = `${categoryName}/${Date.now()}_${filename}`;
       const realfilename = format(uniquefilename);
       const mimeType = mime.getType(filename) || "application/octet-stream";
@@ -147,60 +155,57 @@ const NewFileBox = () => {
         return;
       }
 
-      if (insertData.department_ids === null) {
-        Setmessage("File Uploaded Successfully ");
-        setShowAlert(true);
-        console.log("electronAPI:", window.electronAPI);
-        if (window.electronAPI?.notify) {
-          window.electronAPI.notify({
-            title: "School added New File",
-            body: `A new file "${insertData.name}" has been uploaded to School.`,
-          });
-        } else {
-          console.warn("electronAPI.notify is not available!");
+      if (
+        !data.department_ids ||
+        data.department_ids.length === 0 ||
+        data.inboxoroutbox === "school"
+      ) {
+        // Notify ALL users
+        console.log(data.inboxoroutbox);
+        if (!UserLoading && AllUser) {
+          const notifications = AllUser?.map((u) => ({
+            file_id: insertData.id,
+            user_id: u.id,
+            newfile: true,
+            is_read: false,
+            one_day: false,
+            two_day: false,
+            three_day: false,
+            four_day: false,
+            five_day: false,
+          }));
+
+          await supabase.from("notifications").insert(notifications);
         }
       } else {
+        // Notify users in selected departments
         const { data: deptUser, error: deptError } = await supabase
           .from("users")
           .select("id")
-          .in("department_id", data?.department_ids);
+          .in("department_id", data.department_ids);
+
         if (deptError) {
           Setmessage("Something went wrong ");
           setShowAlert(true);
+        } else if (deptUser && deptUser.length > 0) {
+          const notifications = deptUser?.map((u) => ({
+            file_id: insertData.id,
+            user_id: u.id,
+            newfile: true,
+            is_read: false,
+            one_day: false,
+            two_day: false,
+            three_day: false,
+            four_day: false,
+            five_day: false,
+          }));
+
+          await supabase.from("notifications").insert(notifications);
         }
-
-        const notifications = deptUser.map((u) => ({
-          file_id: insertData.id,
-          user_id: u.id,
-          new_file: true,
-          is_read: false,
-          one_day: false,
-          two_day: false,
-          three_day: false,
-          four_day: false,
-          five_day: false,
-        }));
-
-        const { error: notiError } = await supabase
-          .from("notifications")
-          .insert(notifications);
-
-        if (notiError) alert(notiError);
-
-        Setmessage("File Uploaded Successfully ");
-        setShowAlert(true);
-        deptUser.forEach((u) => {
-          console.log("electronAPI:", window.electronAPI);
-          if (window.electronAPI?.notify) {
-            window.electronAPI.notify({
-              title: "New File Uploaded",
-              body: `A new file "${insertData.name}" has been uploaded for your department.`,
-            });
-          } else {
-            console.warn("electronAPI.notify is not available!");
-          }
-        });
       }
+
+      Setmessage("File Uploaded Successfully");
+      setShowAlert(true);
 
       refetch();
     } catch (err) {
@@ -229,15 +234,16 @@ const NewFileBox = () => {
       setsize(size);
       setFileBuffer(fileBytes);
 
+        setValue("name", name);
       setValue("size", size);
       setValue("path", path[0]);
       setValue("filetype", extension);
     }
   };
-
+   
   return (
     <div className="flex flex-col justify-center items-center inset-0 fixed bg-opacity-15 bg-black z-50">
-      <div className="bg-card flex flex-col justify-between w-1/2 h-[700px] p-6 rounded-lg ">
+      <div className="bg-bg-button flex flex-col justify-between w-1/2 h-[700px] p-6 rounded-lg ">
         <div className="flex flex-row justify-between">
           <p>Upload File Data</p>
           <select
@@ -263,7 +269,7 @@ const NewFileBox = () => {
           {/* choose file */}
           <div
             onClick={chooseFile}
-            className="w-full bg-bg-button flex items-center flex-col gap-2 rounded-lg p-3 justify-center mt-5 cursor-pointer"
+            className="w-full bg-card flex items-center flex-col gap-2 rounded-lg p-3 justify-center mt-5 cursor-pointer"
           >
             <input
               type="hidden"
@@ -288,7 +294,7 @@ const NewFileBox = () => {
               type="text"
               className="w-full bg-bg-color px-3 text-black placeholder:text-black rounded-lg p-1 placeholder:font-light placeholder:text-sm "
               placeholder="Choose File"
-              defaultValue={filename}
+        
               onChange={(e) => setFilename(e.target.value)}
             />
             {errors.name && (
@@ -315,7 +321,7 @@ const NewFileBox = () => {
                     {" "}
                     Select Category{" "}
                   </option>{" "}
-                  {Cdata.map((n) => (
+                  {Cdata?.map((n) => (
                     <option key={n.id} value={n.id}>
                       {" "}
                       {n.name}{" "}
@@ -334,61 +340,72 @@ const NewFileBox = () => {
             {/* department */}
             <div className="w-full flex flex-col gap-1 relative">
               <p className="text-sm font-semibold">Department</p>
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setDropdownOpen(!isDropdownOpen)}
-                  className="w-full border rounded p-2 text-sm font-light text-black bg-bg-color flex justify-between items-center focus:outline-none"
-                >
-                  <span>
-                    {selectedDepartments.length > 0
-                      ? selectedDepartments
-                          .map((id) => Ddata.find((d) => d.id === id)?.name)
-                          .join(", ")
-                      : "ALL Departments"}
-                  </span>
-                  <span className="ml-2">&#9662;</span>
-                </button>
+              {selectedInOut === "school" ? (
+                <div className="w-full border rounded p-2 text-sm font-light text-gray-600 bg-gray-100 cursor-not-allowed">
+                  All Departments (School)
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setDropdownOpen(!isDropdownOpen)}
+                      className="w-full border rounded p-2 text-sm font-light text-black bg-bg-color flex justify-between items-center focus:outline-none"
+                    >
+                      <span>
+                        {selectedDepartments.length > 0
+                          ? selectedDepartments
+                              ?.map((id) => Ddata.find((d) => d.id === id)?.name)
+                              .join(", ")
+                          : "ALL Departments"}
+                      </span>
+                      <span className="ml-2">&#9662;</span>
+                    </button>
 
-                {isDropdownOpen && (
-                  <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                    {Ddata.map((dept) => (
-                      <div
-                        key={dept.id}
-                        className={`text-sm font-light text-black bg-bg-color px-3 py-2 cursor-pointer hover:bg-indigo-100 ${
-                          selectedDepartments.includes(dept.id)
-                            ? "bg-indigo-200"
-                            : ""
-                        }`}
-                        onClick={() => {
-                          const current = selectedDepartments;
-                          if (current.includes(dept.id)) {
-                            setValue(
-                              "department_ids",
-                              current.filter((id) => id !== dept.id)
-                            );
-                          } else {
-                            setValue("department_ids", [...current, dept.id]);
-                          }
-                        }}
-                      >
-                        {dept.name}
+                    {isDropdownOpen && (
+                      <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                        {Ddata?.map((dept) => (
+                          <div
+                            key={dept.id}
+                            className={`text-sm font-light text-black bg-bg-color px-3 py-2 cursor-pointer hover:bg-indigo-100 ${
+                              selectedDepartments.includes(dept.id)
+                                ? "bg-indigo-200"
+                                : ""
+                            }`}
+                            onClick={() => {
+                              const current = selectedDepartments;
+                              if (current.includes(dept.id)) {
+                                setValue(
+                                  "department_ids",
+                                  current.filter((id) => id !== dept.id)
+                                );
+                              } else {
+                                setValue("department_ids", [
+                                  ...current,
+                                  dept.id,
+                                ]);
+                              }
+                            }}
+                          >
+                            {dept.name}
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
-                )}
-              </div>
-              {errors.department_ids && (
-                <span className="text-sm text-red-700">
-                  {errors.department_ids.message as string}
-                </span>
+                  {errors.department_ids && (
+                    <span className="text-sm text-red-700">
+                      {errors.department_ids.message as string}
+                    </span>
+                  )}
+                </>
               )}
             </div>
           </div>
 
           {/* datepicker */}
           <div className="mt-3 flex flex-col gap-1">
-            <p className="text-sm font-semibold">Due Date</p>
+            <p className="text-sm font-semibold">Due Date(Optional)</p>
             <input
               type="datetime-local"
               {...register("duedate")}
@@ -405,7 +422,7 @@ const NewFileBox = () => {
           <div className="mt-3 flex flex-row gap-1">
             {/* sender */}
             <div className="w-full flex flex-col gap-1">
-              <p className="text-sm font-semibold">Sender</p>
+              <p className="text-sm font-semibold">Sender(Optional)</p>
               <input
                 type="text"
                 {...register("sender")}
@@ -418,7 +435,7 @@ const NewFileBox = () => {
               )}
             </div>
             {/* receiver */}
-            <div className="w-full flex flex-col gap-1">
+            {/* <div className="w-full flex flex-col gap-1">
               <p className="text-sm font-semibold">Receiver</p>
               <input
                 {...register("receiver")}
@@ -430,7 +447,7 @@ const NewFileBox = () => {
                   {errors.receiver.message as string}
                 </span>
               )}
-            </div>
+            </div> */}
           </div>
 
           {/* show/importtant */}

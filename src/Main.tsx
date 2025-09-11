@@ -8,6 +8,7 @@ import { BoxContextProvider } from './utils/FileContext';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './utils/AuthContext';
 import { FileSearchProvider } from './utils/SearchContext';
+import { CurrentUserProvider } from './utils/UserDetailContext';
 
 const queryClient = new QueryClient();
 
@@ -15,17 +16,22 @@ const rootEl = document.getElementById('root') as HTMLElement | null;
 if (rootEl) {
   const root = createRoot(rootEl);
   root.render(
-    <React.StrictMode>
+
       <QueryClientProvider client={queryClient}>
+        
         <AuthProvider>
+          
           <FileSearchProvider>
+            <CurrentUserProvider>
             <BoxContextProvider>
               <App />
             </BoxContextProvider>
+             </CurrentUserProvider>
           </FileSearchProvider>
+   
         </AuthProvider>
       </QueryClientProvider>
-    </React.StrictMode>
+
   );
 } else {
   console.error('Root element not found!');

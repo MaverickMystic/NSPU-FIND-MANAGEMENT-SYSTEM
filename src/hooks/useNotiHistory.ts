@@ -1,16 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import supabase from "../database/supabase_client";
-import { useUser } from "./useUser";
+
+import { useCurrentUser } from "../utils/UserDetailContext";
 
 export const useNotiHistory = () => {
-  const { data: UserData } = useUser();
+
+  const {id}=useCurrentUser()
   return useQuery({
     queryKey: ["notification_history"],
+    enabled:!!id,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("notification_history")
         .select(`id,user_id,title,file_id,body,sent_at,files(name)`)
-        .eq("user_id", UserData.id);
+        .eq("user_id",id);
 
       console.log(data);
       if (error) alert("cant fetch all users");

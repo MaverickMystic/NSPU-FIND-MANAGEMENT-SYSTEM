@@ -22,14 +22,14 @@ const DepartmentBar = () => {
     
     <div className="w-full overflow-x-auto mt-5">
       <div className="flex flex-row min-w-max">
-        <button onClick={()=>setFilter("all")} className="bg-text px-5 p-2 mt-1 text-white hover:bg-bg-button hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
+        <button onClick={()=>setFilter("all")} className="bg-text px-5 p-2 mt-1 text-white hover:bg-hover hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
         border-l border-text rounded-l-xl">View All</button>
         {data?.map((n, i) => (
           <button
             key={i} onClick={()=> setFilter(n.id)}
-            className={`bg-text px-5 p-2 mt-1 hover:bg-bg-button text-white hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
+            className={` px-5 p-2 mt-1 hover:bg-hover text-white hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
         border-l border-text
-        ${i === data.length - 1 ? "rounded-r-xl" : ""}`}
+        ${i === data.length - 1 ? "rounded-r-xl" : ""} ${n.id === filter ? "bg-hover" : "bg-text"}`}
           >
             {n.name}
           </button>

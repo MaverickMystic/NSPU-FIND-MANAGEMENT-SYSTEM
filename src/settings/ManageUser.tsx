@@ -112,7 +112,7 @@ const ManageUser = () => {
         <div className="w-full">
           <h1 className="font-medium text-md mt-3 mb-4">User Lists</h1>
           {Array.isArray(UserData) &&
-            UserData.map((n) => (
+            UserData?.map((n) => (
               <div
                 key={n.id}
                 className="flex flex-col w-full mb-3 cursor-pointer hover:bg-card hover:shadow-lg border border-gray-600 rounded-lg p-3 "
@@ -143,7 +143,7 @@ const ManageUser = () => {
                       {Dloading ? (
                         <option>Loading</option>
                       ) : (
-                        Ddata.map((n) => (
+                        Ddata?.map((n) => (
                           <option key={n.id} value={n.id}>
                             {n.name}
                           </option>

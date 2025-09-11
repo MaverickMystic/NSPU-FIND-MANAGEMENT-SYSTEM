@@ -163,7 +163,7 @@ const FileEdit = ({ file, onClose ,fileId}: FileEditProps) => {
                       {" "}
                       Select Category{" "}
                     </option>{" "}
-                    {Cdata.map((n) => (
+                    {Cdata?.map((n) => (
                       <option key={n.id} value={n.id}>
                         {" "}
                         {n.name}{" "}
@@ -199,7 +199,7 @@ const FileEdit = ({ file, onClose ,fileId}: FileEditProps) => {
                   </button>
                   {isDropdownOpen && (
                     <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                      {Ddata.map((dept) => (
+                      {Ddata?.map((dept) => (
                         <div
                           key={dept.id}
                           className={`text-sm font-light text-black bg-bg-color px-3 py-2 cursor-pointer hover:bg-indigo-100 ${

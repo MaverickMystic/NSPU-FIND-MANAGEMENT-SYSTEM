@@ -145,7 +145,7 @@ const ManageDepartment = () => {
         {/* categoryList */}
         <div className="w-full">
           <h1 className="font-medium text-md mt-3 mb-4">Department Lists</h1>
-          {departmentData.map((n, i) => (
+          {departmentData?.map((n, i) => (
             <div
               key={i}
               className={`flex flex-col w-2/3 mb-3 border hover:bg-card hover:shadow-lg cursor-pointer border-gray-600 rounded-lg p-3 ${

@@ -70,7 +70,7 @@ export default function App() {
       <aside className="w-64 bg-gray-100 p-4 hidden md:block">
         <h2 className="text-lg font-semibold mb-4">Categories</h2>
         <ul className="space-y-2">
-          {categories.map((cat) => (
+          {categories?.map((cat) => (
             <li
               key={cat}
               className={`cursor-pointer hover:underline ${
@@ -101,7 +101,7 @@ export default function App() {
           {filteredFiles.length === 0 && (
             <p className="text-gray-500">No files found for this category.</p>
           )}
-          {filteredFiles.map((file, i) => (
+          {filteredFiles?.map((file, i) => (
             <div
               key={i}
               className="border rounded-md p-4 flex justify-between items-center"
@@ -149,7 +149,7 @@ export default function App() {
                 >
                   {categories
                     .filter((c) => c !== "All")
-                    .map((cat) => (
+                    ?.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>

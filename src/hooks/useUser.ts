@@ -8,6 +8,7 @@ type UserProfile = {
   phone?: string;
   university?: string;
   department_id?: string;
+  category_id?: string;
   role: "user" | "admin";
   avatar_url: string;
 };

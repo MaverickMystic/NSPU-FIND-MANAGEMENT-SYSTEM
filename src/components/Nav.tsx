@@ -4,16 +4,18 @@ import { MdOutlineNotificationsActive } from "react-icons/md";
 import { IoSearch } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { CiLock } from "react-icons/ci";
-import { useUser } from "../hooks/useUser";
+
 import { useSearch } from "../utils/SearchContext";
 import NotiBar from "./NotiBar";
+import { useCurrentUser } from "../utils/UserDetailContext";
 
 const Nav = () => {
-  const { data } = useUser();
+
+  const {name:username,role}=useCurrentUser()
   const [open, isOpen] = useState(false);
   const { search, setsearch } = useSearch();
   const [searchTerm, setsearchTerm] = useState(search.name);
-  const name = data?.name?.split(" ")[0];
+  const name =username?.split(" ")[0];
   const [notiBar,setNotiBar] = useState(false)
 
   useEffect(() => {
@@ -44,7 +46,7 @@ const Nav = () => {
     <div>
       <div className="mt-2">
         <div>
-          <h1 className="font-semibold text-2xl flex flex-row justify-center text-gray-800">NSPU FILE MANAGEMTN SYSTEM</h1>
+          <h1 className="font-semibold text-2xl flex flex-row justify-center text-gray-800">DEPARTMENTAL FILE MANAGEMENT SYSTEM FOR NSPU</h1>
         </div>
         <div className="w-full flex flex-row mt-2 justify-between">
           <div className="relative flex flex-row w-3/4">
@@ -59,7 +61,7 @@ const Nav = () => {
           </div>
 
           <div className="flex flex-row items-center gap-5">
-            {data?.role === "admin" && (
+            {role === "admin" && (
               <button className="p-2 rounded-full hover:bg-white hover:text-blue-600 transition">
               <Link to={"/hidden"}>
                 <CiLock className="text-3xl font-light text-text" />

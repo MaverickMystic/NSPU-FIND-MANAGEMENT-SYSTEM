@@ -7,7 +7,8 @@ import { FaEdit } from "react-icons/fa";
 import { useOnlyCategory } from "../hooks/useOnlyCategory";
 import { useOnlyDepartment } from "../hooks/useOnlyDepartment";
 import FileEdit from "../components/fileEdit";
-import { useUser } from "../hooks/useUser";
+
+import { useCurrentUser } from "../utils/UserDetailContext";
 
 type FileData = {
   id: string;
@@ -30,6 +31,7 @@ type FileData = {
 
 const Detail = () => {
   const { id } = useParams();
+  const {role}=useCurrentUser()
   const {
     data: fileData,
     refetch,
@@ -44,7 +46,7 @@ const Detail = () => {
     fileData?.department_ids,
   ]);
   const navigate = useNavigate();
-  const {data: CurrentUser} = useUser()
+
 
   if (departmentError)
     return (
@@ -82,7 +84,7 @@ const Detail = () => {
         />
         <p className="font-bold ms-2">{fileData.name.split(".")[0]}</p>
         {
-          CurrentUser?.role==="admin" && (
+         role==="admin" && (
             <FaEdit
           onClick={() => setOpen(true)}
           className=" cursor-pointer text-2xl font-light"
@@ -134,6 +136,7 @@ const Detail = () => {
               <p className="text-sm">
                 <strong>Type:</strong> {fileData.inboxoroutbox}
               </p>
+              
             </div>
           </div>
         </div>

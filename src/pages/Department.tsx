@@ -3,26 +3,38 @@ import CategoryBar from "../components/categoryBar";
 import FileBar from "../components/fileBar";
 import React, { useState } from "react";
 import DepartmentBar from "../components/DepartmentBar";
-import { useUser } from "../hooks/useUser";
+
 import NewFileBox from "../components/NewFileBox";
 import { useBox } from "../utils/FileContext";
+import { useCurrentUser } from "../utils/UserDetailContext";
 
 const Department = () => {
-  const {data:Userdata,error:UserError} = useUser();
-  if(UserError){
-    console.log("Cant fetch")
-  }
+  const {department:DEPID}=useCurrentUser()
+    const { data: Ddata, error: Derror } = useDepartment();
+   const department = Ddata?.find((d) => {
+    return d.id ===  DEPID;
+  });
+  const departmentName = department?.name || "";
+
   const {isOpen,setOpen} = useBox()
   return (
     <div>
       {isOpen && <NewFileBox />}
       <div>
-        <h1 className="font-semibold mt-4 text-3xl text-gray-900 flex items-center">
-          Your Departmental files
+        {
+          DEPID ? (
+            <h1 className="font-semibold mt-4 text-3xl text-gray-900 flex items-center">
+          All file of {departmentName} department
         </h1>
+          ) : (
+            <h1 className="font-semibold mt-4 text-3xl text-gray-900 flex items-center">
+          
+        </h1>
+          )
+        }
       </div>
-      <div className="">
-        <FileBar filter={Userdata?.department_id}/>
+      <div>
+        <CategoryBar/>
       </div>
     </div>
   );
