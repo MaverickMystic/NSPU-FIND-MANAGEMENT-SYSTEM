@@ -184,11 +184,11 @@ const Profile = () => {
 
   return (
     <div className="">
-      {/* main */}
+    
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="mt-5 flex flex-row gap-3 w-full h-screen">
+        <div className="mt-5 flex flex-row gap-3 w-full h-screen ">
           {/* pic */}
-          <div className="h-4/5 w-1/2 bg-card flex flex-col rounded-md items-center justify-center">
+          <div className="h-4/5 w-1/2 bg-white border-2 flex flex-col rounded-md items-center justify-center">
             <img
               className="w-28 h-28 rounded-full overflow-hidden"
               src={avatar}
@@ -206,7 +206,7 @@ const Profile = () => {
               </h1>
               <button
                 onClick={ImageUpload}
-                className="bg-text p-2 rounded-sm text-white hover:bg-bg-button hover:text-black w-1/2"
+                className="bg-text p-2 rounded-sm text-black  bg-gray-400 hover:bg-gray-300 hover:text-black w-1/2"
                 type="button"
               >
                 Upload
@@ -224,7 +224,7 @@ const Profile = () => {
           </div>
 
           {/* info */}
-          <div className="h-4/5 w-full flex flex-col gap-2">
+          <div className="h-4/5 w-full flex flex-col gap-2 border-2">
             {/* intro */}
             <div className="bg-card rounded-md h-14 flex justify-center">
               <p className="flex items-center">Manage Your Profile</p>
@@ -328,7 +328,7 @@ const Profile = () => {
                 <button
                   type="submit"
                   disabled={isSame}
-                  className="bg-text p-3 rounded-sm text-white hover:bg-bg-button hover:text-black m-4 w-1/2"
+                  className="bg-text p-3 rounded-sm text-black bg-gray-400 hover:bg-gray-300 hover:text-black m-4 w-1/2"
                 >
                   Update
                 </button>

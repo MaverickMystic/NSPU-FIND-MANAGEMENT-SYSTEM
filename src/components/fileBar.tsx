@@ -81,12 +81,12 @@ const FileBar = ({
 
     gsap.fromTo(
       elements,
-      { y: 50, opacity: 0 },
+      { y: 50, opacity: 0.3 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.3,
-        stagger: 0.1,
+        duration: 0.2,
+        stagger: 0.05,
         ease: "power3.out",
         scrollTrigger: {
           trigger: containerRef.current,
@@ -111,7 +111,7 @@ const FileBar = ({
 
   const keyword = filter?.toLowerCase();
   if (!user?.department_id) {
-    return <p className="text-center text-black mt-10">No files available</p>;
+    return <p className="text-center text-gray-500 mt-10">No files available</p>;
   }
   filteredFiles = AllFIles?.filter((f) => {
      if (department && !f.department_ids?.includes(department)) return false;
@@ -231,94 +231,92 @@ const FileBar = ({
   return (
     <div>
       {/* Search bar */}
-      <div className="flex flex-row justify-end gap-2 mb-2">
-        <h1 className="font-semibold text-sm flex items-center text-text">
-          Search By Date -{" "}
+      <div className="flex flex-row justify-end gap-2 mb-2 items-center">
+        <h1 className="font-semibold text-sm flex items-center text-gray-700">
+          Search By Date -
         </h1>
         <input
           onChange={handleDateChange}
           type="date"
-          className="bg-text text-white rounded-md p-1"
+          className="bg-gray-100 text-gray-700 rounded-md p-1 border border-gray-200"
         />
       </div>
 
       {/* File list */}
       <div ref={containerRef} className="mt-2">
         {filteredFiles?.length === 0 ? (
-          <h1 className="text-black text-center mt-10">No results found</h1>
+          <h1 className="text-gray-600 text-center mt-10">No results found</h1>
         ) : (
           filteredFiles?.map((n: fileBarProps) => (
             <Link key={n.id} to={`/detail/${n.id}`}>
-              <div className="file-item group flex flex-row justify-between items-center m-2 border-b border-card p-2 rounded-sm hover:shadow-md  transition">
+              <div className="file-item group relative flex flex-row justify-between items-center m-2 p-2 rounded-md border border-gray-200 hover:bg-gray-50 transition min-h-[52px]">
                 {/* Left: file icon + name */}
                 <div className="flex items-center gap-2">
-                  <PiFile className="text-black" />
-                  <h1 className="text-black font-medium">{n.name}</h1>
+                  <PiFile className="text-gray-700 text-base" />
+                  <h1 className="text-gray-800 font-medium text-sm truncate max-w-xs">{n.name}</h1>
                   <RiStarFill
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       handleImportant(n.id, !!n.important);
                     }}
-                    className={`ms-2 cursor-pointer text-xl ${
-                      n.important ? "text-yellow-400" : "text-gray-600"
+                    className={`ms-2 cursor-pointer text-base ${
+                      n.important ? "text-yellow-400" : "text-gray-400"
                     }`}
                   />
                 </div>
 
-                {/* Right: actions */}
+                {/* Right: actions (overlayed to avoid layout shift) */}
                 <div className="flex items-center gap-2">
-                  {/* Default: due date and delete */}
-                  <span className="text-sm text-red-900 group-hover:hidden">
+                  {/* Default: due date (fades out on hover but keeps space) */}
+                  <span className="text-xs text-gray-500 transition-opacity duration-150 opacity-100 group-hover:opacity-0">
                     Due: {n.duedate ? n.duedate.split("T")[0] : "None"}
                   </span>
+                </div>
 
-                  {/* Hover: Mark as Done and Download */}
-                  <div className="hidden group-hover:flex gap-2">
-                    {/* Download Button */}
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleDownload(n.path);
-                      }}
-                      className="flex items-center justify-center p-2 rounded-full bg-blue-400 text-white hover:bg-blue-600 shadow transition"
-                    >
-                      <MdDownloadForOffline className="text-lg" />
-                    </button>
+                {/* Hover actions (absolute, overlay) */}
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none group-hover:pointer-events-auto">
+                  {/* Download Button */}
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleDownload(n.path);
+                    }}
+                    className="flex items-center justify-center p-1.5 rounded-full bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition"
+                  >
+                    <MdDownloadForOffline className="text-sm" />
+                  </button>
 
-                    {/* Status Button */}
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleStatus(n.id, n.status);
-                      }}
-                      className={`flex items-center justify-center p-2 rounded-full text-white shadow transition ${
-                        n.status
-                          ? " bg-blue-400 hover:bg-blue-600"
-                          : "bg-red-400 hover:bg-red-600"
-                      }`}
-                    >
-                      {n.status ? (
-                        <MdCheckCircle className="text-lg" />
-                      ) : (
-                        <MdCancel className="text-lg" />
-                      )}
-                    </button>
+                  {/* Status Button */}
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleStatus(n.id, n.status);
+                    }}
+                    className={`flex items-center justify-center p-1.5 rounded-full text-white shadow-sm transition ${
+                      n.status ? "bg-green-600 hover:bg-green-700" : "bg-red-400 text-gray-700 hover:bg-gray-300"
+                    }`}
+                  >
+                    {n.status ? (
+                      <MdCheckCircle className="text-sm" />
+                    ) : (
+                      <MdCancel className="text-sm" />
+                    )}
+                  </button>
 
-                    {/* Delete Button */}
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleDelete(n.id, n.path);
-                      }}
-                      className="flex items-center justify-center p-2 rounded-full bg-red-400 text-white hover:bg-red-600 shadow transition"
-                    >
-                      <MdDeleteOutline className="text-lg" />
-                    </button>
-                  </div>
+                  {/* Delete Button */}
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleDelete(n.id, n.path);
+                    }}
+                    className="flex items-center justify-center p-1.5 rounded-full bg-red-600 text-white hover:bg-red-700 shadow-sm transition"
+                  >
+                    <MdDeleteOutline className="text-sm" />
+                  </button>
                 </div>
               </div>
             </Link>

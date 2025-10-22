@@ -12,7 +12,7 @@ const Inbox = () => {
     <div>
       {isOpen && <NewFileBox />}
       <div>
-        <button onClick={()=>setfilter("inbox")} className="font-semibold mt-4 text-3xl text-gray-900 flex items-center">
+        <button onClick={()=>setfilter("inbox")} className="font-semibold mt-4 text-2xl text-gray-900 flex items-center">
           INBOX
         </button>
       </div>

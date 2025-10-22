@@ -35,7 +35,7 @@ const NotiBar = ({ onClose }: NotiBarProps) => {
   return (
     <div
       ref={panelRef}
-      className="fixed top-0 right-0 h-screen w-96 bg-bg-color shadow-2xl z-50 flex flex-col"
+      className="fixed top-0 right-0 h-screen w-96 bg-white shadow-2xl z-50 flex flex-col"
     >
       {/* Header */}
       <div className="flex justify-between items-center px-5 py-4 border-b bg-text">

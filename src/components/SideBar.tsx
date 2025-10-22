@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CgProfile } from "react-icons/cg";
 import { LuFolderClosed } from "react-icons/lu";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
@@ -16,15 +16,31 @@ import { useCurrentUser } from "../utils/UserDetailContext";
 
 type IconType = React.FC<React.SVGProps<SVGSVGElement>>;
 
+const STORAGE_KEY = "nspu_sidebar_width";
+const MIN_WIDTH = 200;
+const MAX_WIDTH = 480;
+const DEFAULT_WIDTH = 300;
+
 const SideBar = () => {
   const { isOpen, setOpen } = useBox();
 
-  const {name,role,email}=useCurrentUser();
+  const { name, role, email } = useCurrentUser();
   const navigate = useNavigate();
-    const location = useLocation();
+  const location = useLocation();
 
   const sidebarRef = useRef<HTMLDivElement>(null);
   const navItemRefs = useRef<HTMLDivElement[]>([]);
+
+  // adjustable width state (px)
+  const [width, setWidth] = useState<number>(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      return saved ? Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Number(saved))) : DEFAULT_WIDTH;
+    } catch {
+      return DEFAULT_WIDTH;
+    }
+  });
+  const draggingRef = useRef(false);
 
   const handleLogout = async () => {
     await logout();
@@ -41,9 +57,7 @@ const SideBar = () => {
     { icon: IoSettingsOutline as IconType, label: "Settings", path: "/setting" },
   ];
 
-  const filteredLinks = navLinks.filter(
-    (link) => !(role === "user" && link.label === "Dashboard")
-  );
+  const filteredLinks = navLinks.filter((link) => !(role === "user" && link.label === "Dashboard"));
 
   // Callback ref to store multiple refs safely
   const addToNavRefs = (el: HTMLDivElement | null) => {
@@ -71,17 +85,82 @@ const SideBar = () => {
     }
   }, []);
 
+  // Drag handling for resizer
+  useEffect(() => {
+    const onMove = (e: MouseEvent | TouchEvent) => {
+      if (!draggingRef.current) return;
+      let clientX = 0;
+      if (e instanceof TouchEvent) clientX = e.touches[0].clientX;
+      else clientX = (e as MouseEvent).clientX;
+      // sidebar from left, width = clientX
+      const newWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, clientX));
+      setWidth(newWidth);
+    };
+
+    const onUp = () => {
+      if (!draggingRef.current) return;
+      draggingRef.current = false;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(width));
+      } catch {}
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    };
+
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("touchmove", onMove, { passive: false });
+    document.addEventListener("mouseup", onUp);
+    document.addEventListener("touchend", onUp);
+
+    return () => {
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("touchmove", onMove);
+      document.removeEventListener("mouseup", onUp);
+      document.removeEventListener("touchend", onUp);
+    };
+  }, [width]);
+
+  const startDrag = (e: React.MouseEvent | React.TouchEvent) => {
+    e.preventDefault();
+    draggingRef.current = true;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+  };
+
+  const resetWidth = () => {
+    setWidth(DEFAULT_WIDTH);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, String(DEFAULT_WIDTH));
+    } catch {}
+  };
+
   return (
     <div
       ref={sidebarRef}
-      className="hidden lgapp:flex bg-text w-[300px] h-full flex-col items-start p-4"
+      className="hidden lgapp:flex bg-blue-500 h-full flex-col items-start p-4 border-r border-blue-700"
+      style={{ width: `${width}px`, minWidth: `${MIN_WIDTH}px`, maxWidth: `${MAX_WIDTH}px` }}
     >
+      {/* resizer - placed on the right edge of sidebar */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize sidebar"
+        onMouseDown={startDrag}
+        onTouchStart={startDrag}
+        onDoubleClick={resetWidth}
+        className="absolute right-0 top-0 h-full w-2 cursor-col-resize touch-none"
+        style={{ transform: `translateX(50%)` }}
+        title="Drag to resize (double-click to reset)"
+      >
+        <div className="h-full w-0.5 mx-auto bg-transparent hover:bg-blue-700/40 transition-opacity" />
+      </div>
+
       {/* User Profile Section */}
-      <div className="flex items-center gap-3 text-white mt-4 mb-8">
-        <CgProfile className="text-3xl" />
-        <div className="flex flex-col">
-          <span className="text-lg font-semibold">{name || "User"}</span>
-          <span className="text-xs opacity-80">{email || ""}</span>
+      <div className="flex items-center gap-3 text-white mt-4 mb-8 w-full">
+        <CgProfile className="text-3xl text-white" />
+        <div className="flex flex-col truncate">
+          <span className="text-lg font-semibold text-white truncate">{name || "User"}</span>
+          <span className="text-xs text-blue-100 truncate">{email || ""}</span>
         </div>
       </div>
 
@@ -89,14 +168,14 @@ const SideBar = () => {
       {role === "admin" && (
         <div
           onClick={() => setOpen(true)}
-          className="bg-text hover:bg-bg-button rounded-lg w-full mb-6 p-3 cursor-pointer"
+          className="bg-white border border-gray-200 rounded-lg w-full mb-6 p-3 cursor-pointer shadow-sm hover:shadow-md transition"
           ref={addToNavRefs}
         >
-          <div className="flex justify-between items-center text-white">
+          <div className="flex justify-between items-center text-gray-800">
             <FaRegFileLines className="text-xl" />
             <FiPlus className="text-xl" />
           </div>
-          <p className="text-white mt-2 text-sm">New File</p>
+          <p className="text-gray-800 mt-2 text-sm">New File</p>
         </div>
       )}
 
@@ -105,23 +184,24 @@ const SideBar = () => {
         {filteredLinks?.map(({ icon: Icon, label, path }) => {
           const isActive = location.pathname === path;
           return (
-          <Link key={label} to={path}>
-            <div
-              className={`flex items-center gap-3 p-2 rounded-md cursor-pointer transition-colors
-                  ${isActive ? "bg-bg-button text-white" : "text-white hover:bg-bg-button"}`}
+            <Link key={label} to={path}>
+              <div
+                className={`flex items-center gap-3 p-2 rounded-md cursor-pointer transition-colors
+                  ${isActive ? "bg-blue-700 text-white" : "text-white hover:bg-blue-500/20"}`}
                 ref={addToNavRefs}
-            >
-              <Icon className="text-xl" />
-              <span className="font-medium">{label}</span>
-            </div>
-          </Link>
-        )})}
+              >
+                <Icon className={`text-xl ${isActive ? "text-white" : "text-blue-100"}`} />
+                <span className="font-medium truncate">{label}</span>
+              </div>
+            </Link>
+          );
+        })}
         <div
           onClick={handleLogout}
-          className="flex items-center gap-3 text-white hover:bg-bg-button p-2 rounded-md cursor-pointer"
+          className="flex items-center gap-3 text-blue-100 hover:bg-blue-500/20 p-2 rounded-md cursor-pointer"
           ref={addToNavRefs}
         >
-          <IoLogOutOutline className="text-xl" />
+          <IoLogOutOutline className="text-xl text-blue-100" />
           <span className="font-medium">Logout</span>
         </div>
       </div>

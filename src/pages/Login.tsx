@@ -7,11 +7,6 @@ import { LoginForm, LoginSchema } from "../schema/inputSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import CustomAlert from "../components/CustomAlert";
 
-// type loginForm = {
-//   email: string,
-//   password: string
-// }
-
 const Login = () => {
   const [status, setStatus] = useState("");
   const [message, Setmessage] = useState("");
@@ -26,41 +21,32 @@ const Login = () => {
   });
 
   const onSubmit: SubmitHandler<LoginForm> = async (data) => {
-    console.log(data);
-    setStatus("Loging into your account");
+    setStatus("Logging into your account");
 
     const { error } = await supabase.auth.signInWithPassword({
       email: data.email,
       password: data.password,
     });
-    console.log("Trying login with:", data.email, data.password);
 
     if (error) {
       setStatus("");
       Setmessage("Invalid Credentials");
       setShowAlert(true);
-      console.log('error on logggin ')
-    } else {
-      // alert("Welcome to our app");
-      console.log("error in i odn't know")
-      Setmessage("WELCOME TO OUR APP");
-
-      setShowAlert(true);
-      
+      return;
     }
-    console.log("what d fuck happen")
+
+    Setmessage("WELCOME TO OUR APP");
+    setShowAlert(true);
   };
 
   return (
-    <div className="bg-bg-color w-full h-screen ">
+    <div className="bg-white w-full h-screen ">
       <div className="flex justify-center items-center h-screen">
-        {/* wholecontainer */}
-        <div className="bg-card max-w-[700px] h-[500px] w-[95%] flex flex-col shadow-xl shadow-gray-400 justify-between">
-          {/* //intro */}
+        {/* wholecontainer - reduced height */}
+        <div className="bg-blue-300 max-w-[700px] h-[420px] w-[95%] flex flex-col shadow-xl shadow-gray-400 justify-between">
+          {/* header */}
           <div>
-            <h1 className="font-bold font-pixel text-xl m-2">
-              NSPU
-            </h1>
+            <h1 className="font-bold font-pixel text-xl m-2">NSPU</h1>
           </div>
 
           <div className="w-full h-full flex-1">
@@ -68,8 +54,8 @@ const Login = () => {
               onSubmit={handleSubmit(onSubmit)}
               className="flex flex-col flex-1 h-full justify-between "
             >
-              {/* container */}
-              <div className="flex flex-col m-3 p-3 mx-24 mt-20">
+              {/* container - reduced internal spacing */}
+              <div className="flex flex-col m-3 p-3 mx-24 mt-12">
                 <input
                   placeholder="Email"
                   type="text"
@@ -85,7 +71,7 @@ const Login = () => {
                   placeholder="Password"
                   type="password"
                   {...register("password")}
-                  className="border-b-2 placeholder:text-black mt-16 text-right placeholder:text-left bg-transparent focus:outline-none border-b-black"
+                  className="border-b-2 placeholder:text-black mt-6 text-right placeholder:text-left bg-transparent focus:outline-none border-b-black"
                 />
                 {errors.password && (
                   <span className="text-sm text-red-950">
@@ -96,10 +82,8 @@ const Login = () => {
                   <p className="font-light text-white text-sm">{status}</p>
                 )}
 
-
-
                 {/* forgotPw */}
-                <div className=" flex flex-row justify-between mt-14">
+                <div className=" flex flex-row justify-between mt-8">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -138,7 +122,7 @@ const Login = () => {
                   message={message}
                   onClose={() => {
                     setShowAlert(false);
-                    navigate("/")
+                    navigate("/");
                     Setmessage("");
                   }}
                 />

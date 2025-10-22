@@ -56,8 +56,8 @@ const ManagePassword = () => {
   };
 
   return (
-    <div className="bg-card w-full h-[400px] rounded-md  -mt-40 ">
-      <form onSubmit={handleSubmit(onSubmit)}>
+    <div className="bg-white  w-full h-[400px] rounded-md  -mt-40 mb-10">
+      <form onSubmit={handleSubmit(onSubmit)} >
         <div className="flex flex-col m-14">
           <div className="flex flex-col mt-10">
             <label className="font-bold text-lg text-gray-700">
@@ -109,7 +109,7 @@ const ManagePassword = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="bg-text hover:cursor p-3 rounded-sm text-white  hover:bg-bg-button hover:text-black m-4 w-fit"
+              className="bg-text  hover:cursor p-3 rounded-sm text-black bg-gray-400  hover:bg-gray-300 hover:text-black m-4 w-fit"
             >
               Update
             </button>

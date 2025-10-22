@@ -24,7 +24,7 @@ const NavBar = () => {
             {
                 tabs?.map((tab)=> (
                     <Link key={tab.label} to={tab.path}>
-                    <button  onClick={()=>setActiveTab(tab.label)} className={`border-b-2 p-2 text-sm font-light w-full border-gray-600 ${activeTab===tab.label ? "border-b-2 border-gray-800 font-semibold" : "hover:border-b-2 hover:border-gray-400" }`}>
+                    <button  onClick={()=>setActiveTab(tab.label)} className={` p-2 text-sm font-light w-full ${activeTab===tab.label ? "border-b-2 border-gray-800 font-semibold" : "hover:border-b-2 hover:border-gray-400" }`}>
                         {tab.label}
                     </button>
                     </Link>

@@ -274,7 +274,7 @@ clearInterval(newfileInterval);
       <SideBar />
 
       {/* Main Content */}
-      <div className="flex-1 bg-bg-button overflow-auto p-4">
+      <div className="flex-1 bg-white overflow-auto no-scrollbar p-4">
         <Nav />
         <Outlet />
       </div>

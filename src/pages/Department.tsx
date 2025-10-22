@@ -23,11 +23,11 @@ const Department = () => {
       <div>
         {
           DEPID ? (
-            <h1 className="font-semibold mt-4 text-3xl text-gray-900 flex items-center">
-          All file of {departmentName} department
+            <h1 className="font-semibold mt-2 text-2xl text-gray-900 flex items-center">
+          All Files of {departmentName} Department
         </h1>
           ) : (
-            <h1 className="font-semibold mt-4 text-3xl text-gray-900 flex items-center">
+            <h1 className="font-semibold mt-2 text-2xl text-gray-900 flex items-center">
           
         </h1>
           )

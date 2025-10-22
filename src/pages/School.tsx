@@ -10,7 +10,7 @@ const OutBox = () => {
     <div>
       {isOpen && <NewFileBox />}
       <div>
-        <button onClick={()=>setfilter(null)} className="font-semibold mt-4 text-3xl text-gray-900 flex items-center">
+        <button onClick={()=>setfilter(null)} className="font-semibold mt-4 text-2xl text-gray-900 flex items-center">
           School's Announcement
         </button>
       </div>

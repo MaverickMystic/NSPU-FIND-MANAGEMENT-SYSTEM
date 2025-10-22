@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useEffect, useState } from "react";
-import DatePicker from "react-datepicker";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { MdOutlineFileUpload } from "react-icons/md";
 import { newFileSchema } from "../schema/inputSchema";
@@ -39,7 +38,6 @@ const NewFileBox = () => {
   const [filename, setFilename] = useState<string>("");
   const [filetype, setfiletype] = useState<string>("");
   const [fileBuffer, setFileBuffer] = useState<Uint8Array | null>(null);
-  const [inboxoroutbox, setinboxoroutbox] = useState("");
   const [size, setsize] = useState<number | null>(null);
   const { refetch } = useFile();
   const [isDropdownOpen, setDropdownOpen] = useState(false);
@@ -59,72 +57,87 @@ const NewFileBox = () => {
     setValue,
     handleSubmit,
     watch,
-    formState: { errors, isLoading },
+    formState: { errors },
   } = useForm<newFile>({
     resolver: zodResolver(newFileSchema),
   });
-  const selectedInOut = watch("inboxoroutbox");
-     useEffect(() => {
-  if (selectedInOut === "school") {
-    const allDeptIds = Ddata?.map((d) => d.id); // all department ids
-    setValue("department_ids", allDeptIds);
-  }
-}, [selectedInOut, setValue, Ddata]);
-  const selectedDepartments: string[] = (watch("department_ids") ||
-    []) as string[];
 
-  if (Dloading)
+  const selectedInOut = watch("inboxoroutbox");
+  useEffect(() => {
+    if (selectedInOut === "school") {
+      const allDeptIds = Ddata?.map((d: any) => d.id) || [];
+      setValue("department_ids", allDeptIds);
+    }
+  }, [selectedInOut, setValue, Ddata]);
+
+  const selectedDepartments: string[] = (watch("department_ids") || []) as string[];
+
+  if (Dloading || CategoryLoading)
     return (
-      <p className="text-white flex justify-center items-center">
-        Loading files...
-      </p>
+      <p className="text-black flex justify-center items-center">Loading...</p>
     );
-  if (Derror) return <p className="text-red-500">Failed to load files</p>;
-  if (CategoryLoading)
-    return (
-      <p className="text-white flex justify-center items-center">
-        Loading files...
-      </p>
-    );
-  if (Derror) return <p className="text-red-500">Failed to load files</p>;
+  if (Derror || Cerror) return <p className="text-red-500">Failed to load data</p>;
+
+  const chooseFile = async () => {
+    try {
+      const path = await window.electronAPI.openFileDialog();
+      const fullPath = Array.isArray(path) ? path[0] : path;
+      if (!fullPath) return;
+      setFilePath(fullPath);
+      const name = fullPath.split(/[/\\]/).pop() || "";
+      setFilename(name);
+      const extension = fullPath.split(".").pop()?.toLowerCase() || "";
+      setfiletype(extension);
+
+      const fileBytes: Uint8Array = await window.electronAPI.readFile(fullPath);
+      const s = fileBytes.length;
+      setsize(s);
+      setFileBuffer(fileBytes);
+
+      setValue("name", name);
+      setValue("size", s);
+      setValue("path", fullPath);
+      setValue("filetype", extension);
+    } catch (err) {
+      console.error("chooseFile error", err);
+      Setmessage("Failed to read file");
+      setShowAlert(true);
+    }
+  };
 
   const onSubmit: SubmitHandler<newFile> = async (data) => {
     setIsUploading(true);
-
     try {
+      if (!fileBuffer) {
+        Setmessage("Please choose a file first");
+        setShowAlert(true);
+        setIsUploading(false);
+        return;
+      }
+
       const format = (str: string) =>
         str
           .trim()
           .replace(/[\s\u200B-\u200D\uFEFF]/g, "_")
           .replace(/[^a-zA-Z0-9_\-\.\/]/g, "");
 
-      console.log(data.category_id);
+      const categoryName = Cdata?.find((c: any) => c.id === data.category_id)?.name || "uncategorized";
+      const originalName = (filePath.split(/[/\\]/).pop() || filename || "file").toString();
+      const uniqueName = `${categoryName}/${Date.now()}_${originalName}`;
+      const realName = format(uniqueName);
 
-      //const department_name = Ddata.find(
-      //   d => (data.department_ids || []).includes(d.id)
-      // )?.name;
-
-      const categoryName = Cdata.find((c) => c.id === data.category_id)?.name;
-
-      if (!fileBuffer) {
-        alert("Please choose a file first");
-      }
-      const filename = filePath.split(/[/\\]/).pop();
-
-      const uniquefilename = `${categoryName}/${Date.now()}_${filename}`;
-      const realfilename = format(uniquefilename);
-      const mimeType = mime.getType(filename) || "application/octet-stream";
-      const fileBlob = new Blob([fileBuffer]);
+      const mimeType = mime.getType(originalName) || "application/octet-stream";
+      const fileBlob = new Blob([fileBuffer], { type: mimeType });
       const dueDateValue = data.duedate === "" ? null : data.duedate;
 
       const { data: UploadData, error: UploadError } = await supabase.storage
         .from("userfile")
-        .upload(realfilename, fileBlob, { upsert: true });
+        .upload(realName, fileBlob, { upsert: true });
 
       if (UploadError) {
         Setmessage("File Upload Failed");
         setShowAlert(true);
-        setOpen(true);
+        setIsUploading(false);
         return;
       }
 
@@ -133,7 +146,7 @@ const NewFileBox = () => {
         .insert<InsertFileRow>([
           {
             name: data.name,
-            path: uniquefilename,
+            path: uniqueName,
             filetype: data.filetype,
             category_id: data.category_id,
             department_ids: data.department_ids,
@@ -150,20 +163,16 @@ const NewFileBox = () => {
         .single();
 
       if (insertError || !insertData) {
-        Setmessage("Something went wrong ");
+        Setmessage("Something went wrong");
         setShowAlert(true);
+        setIsUploading(false);
         return;
       }
 
-      if (
-        !data.department_ids ||
-        data.department_ids.length === 0 ||
-        data.inboxoroutbox === "school"
-      ) {
-        // Notify ALL users
-        console.log(data.inboxoroutbox);
+      // Notifications
+      if (!data.department_ids || data.department_ids.length === 0 || data.inboxoroutbox === "school") {
         if (!UserLoading && AllUser) {
-          const notifications = AllUser?.map((u) => ({
+          const notifications = AllUser.map((u: any) => ({
             file_id: insertData.id,
             user_id: u.id,
             newfile: true,
@@ -174,21 +183,16 @@ const NewFileBox = () => {
             four_day: false,
             five_day: false,
           }));
-
           await supabase.from("notifications").insert(notifications);
         }
       } else {
-        // Notify users in selected departments
         const { data: deptUser, error: deptError } = await supabase
           .from("users")
           .select("id")
           .in("department_id", data.department_ids);
 
-        if (deptError) {
-          Setmessage("Something went wrong ");
-          setShowAlert(true);
-        } else if (deptUser && deptUser.length > 0) {
-          const notifications = deptUser?.map((u) => ({
+        if (!deptError && deptUser && deptUser.length > 0) {
+          const notifications = deptUser.map((u: any) => ({
             file_id: insertData.id,
             user_id: u.id,
             newfile: true,
@@ -199,15 +203,15 @@ const NewFileBox = () => {
             four_day: false,
             five_day: false,
           }));
-
           await supabase.from("notifications").insert(notifications);
         }
       }
 
       Setmessage("File Uploaded Successfully");
       setShowAlert(true);
-
       refetch();
+
+      setTimeout(() => setOpen(false), 600);
     } catch (err) {
       console.error(err);
       Setmessage("Unexpected error occurred");
@@ -217,291 +221,169 @@ const NewFileBox = () => {
     }
   };
 
-  const chooseFile = async () => {
-    const path = await window.electronAPI.openFileDialog();
-    if (path?.[0]) {
-      const fullPath = path[0];
-      setFilePath(path[0]);
+  if (!isOpen) return null;
 
-      const name = path[0].split(/[/\\]/).pop() || "";
-      const extension = fullPath.split(".").pop()?.toLowerCase() || "";
-      setFilename(name);
-      setfiletype(extension);
-
-      const fileBytes: Uint8Array = await window.electronAPI.readFile(fullPath);
-      const size = fileBytes.length;
-
-      setsize(size);
-      setFileBuffer(fileBytes);
-
-        setValue("name", name);
-      setValue("size", size);
-      setValue("path", path[0]);
-      setValue("filetype", extension);
-    }
-  };
-   
   return (
-    <div className="flex flex-col justify-center items-center inset-0 fixed bg-opacity-15 bg-black z-50">
-      <div className="bg-bg-button flex flex-col justify-between w-1/2 h-[700px] p-6 rounded-lg ">
-        <div className="flex flex-row justify-between">
-          <p>Upload File Data</p>
-          <select
-            {...register("inboxoroutbox")}
-            className="border rounded p-2 text-sm font-light text-black bg-bg-color focus:"
-          >
-            <option value="inbox">Inbox</option>
-            <option value="outbox">Outbox</option>
-            <option value="school">School</option>
-          </select>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Upload new file"
+        className="w-full max-w-3xl rounded-lg shadow-2xl overflow-hidden"
+      >
+        {/* blue header to match sidebar */}
+        <div className="flex items-center justify-between px-6 py-4 bg-blue-600">
+          <h3 className="text-lg font-semibold text-white">Upload File</h3>
+          <div className="flex items-center gap-3">
+            <select
+              {...register("inboxoroutbox")}
+              className="rounded px-3 py-2 text-sm bg-white text-blue-700"
+            >
+              <option value="inbox">Inbox</option>
+              <option value="outbox">Outbox</option>
+              <option value="school">School</option>
+            </select>
+            <button
+              aria-label="Close"
+              onClick={() => setOpen(false)}
+              className="text-white text-xl"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
-        {isUploading && (
-          <div className="absolute inset-0 flex justify-center items-center bg-black bg-opacity-50 z-50">
-            <div className="border-4 border-t-blue-500 border-gray-200 rounded-full w-12 h-12 animate-spin"></div>
-          </div>
-        )}
-
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col justify-between h-full"
-        >
-          {/* choose file */}
+        {/* white body card */}
+        <form onSubmit={handleSubmit(onSubmit)} className="bg-white px-8 py-6 grid grid-cols-1 gap-5">
           <div
             onClick={chooseFile}
-            className="w-full bg-card flex items-center flex-col gap-2 rounded-lg p-3 justify-center mt-5 cursor-pointer"
+            className="rounded-md border-2 border-dashed border-blue-200 p-6 flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-blue-50 transition min-h-[120px]"
           >
-            <input
-              type="hidden"
-              defaultValue={filetype}
-              {...register("path")}
-            />
+            <MdOutlineFileUpload className="text-4xl text-blue-600" />
+            <div className="text-base font-medium text-slate-800">{filename || "Click to choose a file"}</div>
+            <div className="text-sm text-slate-400 break-words w-full text-center">{filePath}</div>
+            <input type="hidden" {...register("path")} />
             <input type="hidden" {...register("filetype")} />
-            <MdOutlineFileUpload className="text-3xl font-light" />
-            <span className="text-sm">Upload an Image or file </span>
-          </div>
-          {errors.path && (
-            <span className="text-sm text-red-700">
-              {errors.path.message as string}
-            </span>
-          )}
-
-          {/* filename */}
-          <div className="mt-3 flex flex-col gap-1">
-            <p className="text-sm font-semibold">File Name</p>
-            <input
-              {...register("name")}
-              type="text"
-              className="w-full bg-bg-color px-3 text-black placeholder:text-black rounded-lg p-1 placeholder:font-light placeholder:text-sm "
-              placeholder="Choose File"
-        
-              onChange={(e) => setFilename(e.target.value)}
-            />
-            {errors.name && (
-              <span className="text-sm text-red-700">
-                {errors.name.message as string}
-              </span>
-            )}
           </div>
 
-          {/* category/department */}
-          <div className="mt-3 flex flex-row gap-1">
-            {/* category */}
-            <div className="w-full flex flex-col gap-1">
-              {" "}
-              <p className="text-sm font-semibold">Category</p>{" "}
-              <div>
-                {" "}
-                <select
-                  {...register("category_id")}
-                  className="w-full border rounded p-2 text-sm font-light text-black bg-bg-color focus:"
-                >
-                  {" "}
-                  <option value="" className="font-light text-black text-sm">
-                    {" "}
-                    Select Category{" "}
-                  </option>{" "}
-                  {Cdata?.map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {" "}
-                      {n.name}{" "}
-                    </option>
-                  ))}{" "}
-                </select>{" "}
-              </div>{" "}
-              {errors.category_id && (
-                <span className="text-sm text-red-700">
-                  {" "}
-                  {errors.category_id.message as string}{" "}
-                </span>
-              )}{" "}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium text-slate-700">File Name</label>
+              <input
+                {...register("name")}
+                type="text"
+                className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm"
+                placeholder="Enter file name"
+                onChange={(e) => setFilename(e.target.value)}
+              />
+              {errors.name && <div className="text-xs text-red-600 mt-1">{errors.name.message as string}</div>}
             </div>
 
-            {/* department */}
-            <div className="w-full flex flex-col gap-1 relative">
-              <p className="text-sm font-semibold">Department</p>
+            <div>
+              <label className="text-sm font-medium text-slate-700">Category</label>
+              <select
+                {...register("category_id")}
+                className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm"
+              >
+                <option value="">Select Category</option>
+                {Cdata?.map((n: any) => (
+                  <option key={n.id} value={n.id}>
+                    {n.name}
+                  </option>
+                ))}
+              </select>
+              {errors.category_id && <div className="text-xs text-red-600 mt-1">{errors.category_id.message as string}</div>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium text-slate-700">Department</label>
               {selectedInOut === "school" ? (
-                <div className="w-full border rounded p-2 text-sm font-light text-gray-600 bg-gray-100 cursor-not-allowed">
-                  All Departments (School)
-                </div>
+                <div className="mt-2 rounded px-3 py-2 bg-blue-50 text-sm text-blue-700">All Departments (School)</div>
               ) : (
-                <>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setDropdownOpen(!isDropdownOpen)}
-                      className="w-full border rounded p-2 text-sm font-light text-black bg-bg-color flex justify-between items-center focus:outline-none"
-                    >
-                      <span>
-                        {selectedDepartments.length > 0
-                          ? selectedDepartments
-                              ?.map((id) => Ddata.find((d) => d.id === id)?.name)
-                              .join(", ")
-                          : "ALL Departments"}
-                      </span>
-                      <span className="ml-2">&#9662;</span>
-                    </button>
-
-                    {isDropdownOpen && (
-                      <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                        {Ddata?.map((dept) => (
-                          <div
-                            key={dept.id}
-                            className={`text-sm font-light text-black bg-bg-color px-3 py-2 cursor-pointer hover:bg-indigo-100 ${
-                              selectedDepartments.includes(dept.id)
-                                ? "bg-indigo-200"
-                                : ""
-                            }`}
-                            onClick={() => {
-                              const current = selectedDepartments;
-                              if (current.includes(dept.id)) {
-                                setValue(
-                                  "department_ids",
-                                  current.filter((id) => id !== dept.id)
-                                );
-                              } else {
-                                setValue("department_ids", [
-                                  ...current,
-                                  dept.id,
-                                ]);
-                              }
-                            }}
-                          >
-                            {dept.name}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  {errors.department_ids && (
-                    <span className="text-sm text-red-700">
-                      {errors.department_ids.message as string}
-                    </span>
+                <div className="relative mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setDropdownOpen(!isDropdownOpen)}
+                    className="w-full text-left rounded px-3 py-2 border bg-white text-slate-800 text-sm"
+                  >
+                    {selectedDepartments.length > 0
+                      ? selectedDepartments.map((id) => Ddata.find((d: any) => d.id === id)?.name).join(", ")
+                      : "Select Departments"}
+                  </button>
+                  {isDropdownOpen && (
+                    <div className="absolute z-20 mt-2 w-full bg-white border rounded shadow max-h-48 overflow-y-auto">
+                      {Ddata?.map((dept: any) => (
+                        <div
+                          key={dept.id}
+                          className={`px-3 py-2 text-sm cursor-pointer ${selectedDepartments.includes(dept.id) ? "bg-blue-50" : ""}`}
+                          onClick={() => {
+                            const current = selectedDepartments;
+                            if (current.includes(dept.id)) setValue("department_ids", current.filter((id) => id !== dept.id));
+                            else setValue("department_ids", [...current, dept.id]);
+                          }}
+                        >
+                          {dept.name}
+                        </div>
+                      ))}
+                    </div>
                   )}
-                </>
+                </div>
               )}
+              {errors.department_ids && <div className="text-xs text-red-600 mt-1">{errors.department_ids.message as string}</div>}
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-slate-700">Due Date (optional)</label>
+              <input
+                type="datetime-local"
+                {...register("duedate")}
+                className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm"
+              />
+              {errors.duedate && <div className="text-xs text-red-600 mt-1">{errors.duedate.message as string}</div>}
             </div>
           </div>
 
-          {/* datepicker */}
-          <div className="mt-3 flex flex-col gap-1">
-            <p className="text-sm font-semibold">Due Date(Optional)</p>
-            <input
-              type="datetime-local"
-              {...register("duedate")}
-              className="w-full h-8 text-sm font-light border border-bg-color text-black bg-bg-color rounded px-3"
-            />
-            {errors.duedate && (
-              <span className="text-sm text-red-700">
-                {errors.duedate.message as string}
-              </span>
-            )}
-          </div>
-
-          {/* sender/receiver */}
-          <div className="mt-3 flex flex-row gap-1">
-            {/* sender */}
-            <div className="w-full flex flex-col gap-1">
-              <p className="text-sm font-semibold">Sender(Optional)</p>
-              <input
-                type="text"
-                {...register("sender")}
-                className="p-1 border rounded-lg bg-bg-color text black "
-              />
-              {errors.sender && (
-                <span className="text-sm text-red-700">
-                  {errors.sender.message as string}
-                </span>
-              )}
+          <div className="grid grid-cols-2 gap-4 items-center">
+            <div>
+              <label className="text-sm font-medium text-slate-700">Sender (optional)</label>
+              <input {...register("sender")} type="text" className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm" />
+              {errors.sender && <div className="text-xs text-red-600 mt-1">{errors.sender.message as string}</div>}
             </div>
-            {/* receiver */}
-            {/* <div className="w-full flex flex-col gap-1">
-              <p className="text-sm font-semibold">Receiver</p>
-              <input
-                {...register("receiver")}
-                type="text"
-                className="p-1 border rounded-lg bg-bg-color text-black"
-              />
-              {errors.receiver && (
-                <span className="text-sm text-red-700">
-                  {errors.receiver.message as string}
-                </span>
-              )}
-            </div> */}
-          </div>
 
-          {/* show/importtant */}
-          <div className="mt-5 flex flex-row justify-between">
-            {/* show */}
-            <div className="flex flex-row gap-3">
-              <p className="text-sm font-semibold">Show File to Others</p>
-              <input
-                {...register("visible")}
-                type="checkbox"
-                defaultChecked
-                className="scale-150 accent-blue-500 cursor-pointer"
-              />
-            </div>
-            {/* importtant */}
-            <div className="flex flex-row gap-3">
-              <p className="text-sm font-semibold">Mark as Important</p>
-              <input
-                type="checkbox"
-                {...register("important")}
-                className="scale-150 accent-blue-500 cursor-pointer"
-              />
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-slate-700">Show File to Others</label>
+                <input {...register("visible")} type="checkbox" defaultChecked className="scale-110 accent-blue-600" />
+              </div>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-slate-700">Mark as Important</label>
+                <input {...register("important")} type="checkbox" className="scale-110 accent-blue-600" />
+              </div>
             </div>
           </div>
 
-          {/* footer */}
-          <div className="flex mt-3 justify-end gap-2 flex-row pt-4">
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-              }}
-              className="bg-bg-color px-6 py-2 text-black hover:bg-bg-button hover:text-white rounded hover:"
-            >
+          <div className="flex justify-end gap-4 pt-3">
+            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded border bg-white text-blue-700 text-sm">
               Cancel
             </button>
-            <button
-              type="submit"
-              className="bg-text  px-6 py-2 text-white rounded hover:text-black hover:bg-bg-button"
-            >
-              Upload
+            <button type="submit" disabled={isUploading} className="px-5 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 text-sm disabled:opacity-60">
+              {isUploading ? "Uploading..." : "Upload"}
             </button>
           </div>
-          {showAlert && (
-            <CustomAlert
-              message={message}
-              onClose={() => {
-                setShowAlert(false);
-                Setmessage("");
-                setOpen(false);
-              }}
-            />
-          )}
         </form>
+
+        {showAlert && (
+          <CustomAlert
+            message={message}
+            onClose={() => {
+              setShowAlert(false);
+              Setmessage("");
+              setOpen(false);
+            }}
+          />
+        )}
       </div>
     </div>
   );

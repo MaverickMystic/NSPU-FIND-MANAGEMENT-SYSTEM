@@ -1,51 +1,82 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import FileBar from "../components/fileBar";
-import { useFile } from "../hooks/useFile";
-import { useDepartment } from "../hooks/useDepartment";
 import { useCategory } from "../hooks/useCategory";
 import { useUser } from "../hooks/useUser";
 
-type categoryProps = {
+type CategoryBarProps = {
   inbo?: string;
-  outbo?: string
+  outbo?: string;
 };
 
-const CategoryBar = ({inbo,outbo}: categoryProps) => {
-  const [filter, setFilter] = useState("all");
+const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo }) => {
+  const [filter, setFilter] = useState<string>("all");
   const { data, error, isLoading } = useCategory();
-    const {data:Userdata,error:UserError} = useUser();
-    if(UserError){
-      console.log("Cant fetch")
-    }
-    console.log(inbo)
+  const { data: Userdata, error: UserError } = useUser();
+
   if (isLoading)
     return (
-      <p className="text-white flex justify-center items-center">
-        Loading files...
+      <p className="text-slate-700 flex justify-center items-center">
+        Loading...
       </p>
     );
-  if (error) return <p className="text-red-500">Failed to load files</p>;
+  if (error) return <p className="text-red-500">Failed to load categories</p>;
+  if (UserError) console.warn("User fetch error", UserError);
 
   return (
-    <div className="w-full overflow-x-auto mt-7">
-      <div className="flex flex-row min-w-max">
-        <button onClick={()=>setFilter("all")} className="bg-text px-5 p-2 mt-1 text-white hover:bg-hover hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
-        border-l border-text rounded-l-xl">View All</button>
-        {data?.map((n, i) => (
-          <button
-            key={i}
-            onClick={() => setFilter(n.id)}
-            className={`bg-text text-white px-5 p-2 mt-1 hover:bg-hover hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
-        border-l border-text
-        ${i === data.length - 1 ? "rounded-r-xl" : ""}`}
-          >
-            {n.name}
-          </button>
-        ))}
+    <div className="w-full mt-4">
+      <div
+        role="tablist"
+        aria-label="Categories"
+        className="flex flex-nowrap mb-3 overflow-x-auto space-x-2 px-2 no-scrollbar "
+        style={{ touchAction: "pan-x" }}
+      >
+        <button
+          onClick={() => setFilter("all")}
+          aria-pressed={filter === "all"}
+          className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium transition
+            ${
+              filter === "all"
+                ? "bg-blue-600 text-white shadow"
+                : "bg-white text-blue-600 border border-blue-200 hover:bg-blue-50"
+            }
+          `}
+        >
+          View All
+        </button>
+
+        {Array.isArray(data) && data.length > 0 ? (
+          data.map((cat) => {
+            const idStr = String(cat.id);
+            const selected = filter === idStr;
+            return (
+              <button
+                key={idStr}
+                onClick={() => setFilter(idStr)}
+                aria-pressed={selected}
+                className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium transition
+                  ${
+                    selected
+                      ? "bg-blue-600 text-white shadow"
+                      : "bg-white text-blue-600 border border-blue-200 hover:bg-blue-50"
+                  }
+                `}
+              >
+                {cat.name}
+              </button>
+            );
+          })
+        ) : (
+          <p className="text-sm text-slate-500 px-2">No categories</p>
+        )}
       </div>
 
-      <FileBar filter={filter} inbox={inbo} outbox={outbo} department={Userdata?.department_id} category={Userdata?.category_id} />
+      <FileBar
+        filter={filter}
+        inbox={inbo}
+        outbox={outbo}
+        department={Userdata?.department_id}
+        category={Userdata?.category_id}
+      />
     </div>
   );
 };

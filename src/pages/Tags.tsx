@@ -12,7 +12,7 @@ const Tags = () => {
     <div>
       {isOpen && <NewFileBox />}
         <div>
-        <button onClick={()=> setIsImportant(isImportant)} className='font-semibold mt-4 text-3xl text-gray-900 flex items-center'>TAGS</button>
+        <button onClick={()=> setIsImportant(isImportant)} className='font-semibold mt-4 text-2xl text-gray-900 flex items-center'>Important files</button>
       </div>
         <FileBar isImportant={isImportant}/>
     </div>

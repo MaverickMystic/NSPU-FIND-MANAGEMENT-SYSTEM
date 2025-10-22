@@ -1,42 +1,59 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import FileBar from "../components/fileBar";
-import { useFile } from "../hooks/useFile";
 import { useDepartment } from "../hooks/useDepartment";
+import FileBar from "../components/fileBar";
 
-type departmentProps = {
-    name: string,
-    id: string
-}
+const DepartmentBar: React.FC = () => {
+  const { data, error, isLoading } = useDepartment();
+  const [filter, setFilter] = useState<string>("all");
 
-const DepartmentBar = () => {
-  const {data,error,isLoading} = useDepartment();
-  const [filter,setFilter] = useState("all")
-
-  if (isLoading) return <p className="text-white flex justify-center items-center">Loading files...</p>;
-  if (error) return <p className="text-red-500">Failed to load files</p>;
-
-//   const departmentName = data.map((data: departmentProps ) => data.name)
+  if (isLoading)
+    return <p className="text-slate-700 flex justify-center items-center">Loading files...</p>;
+  if (error) return <p className="text-slate-700">Failed to load files</p>;
 
   return (
-    
-    <div className="w-full overflow-x-auto mt-5">
-      <div className="flex flex-row min-w-max">
-        <button onClick={()=>setFilter("all")} className="bg-text px-5 p-2 mt-1 text-white hover:bg-hover hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
-        border-l border-text rounded-l-xl">View All</button>
-        {data?.map((n, i) => (
-          <button
-            key={i} onClick={()=> setFilter(n.id)}
-            className={` px-5 p-2 mt-1 hover:bg-hover text-white hover:text-black cursor-pointer first:rounded-l-xl last:rounded-r-xl
-        border-l border-text
-        ${i === data.length - 1 ? "rounded-r-xl" : ""} ${n.id === filter ? "bg-hover" : "bg-text"}`}
-          >
-            {n.name}
-          </button>
-        ))}
+    <div className="w-full mt-2">
+      <div
+        role="tablist"
+        aria-label="Departments"
+        className="flex flex-nowrap mb-3 overflow-x-auto space-x-2 px-2 no-scrollbar py-4"
+        style={{ touchAction: "pan-x" }}
+      >
+        <button
+          onClick={() => setFilter("all")}
+          aria-pressed={filter === "all"}
+          className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium transition
+            ${filter === "all"
+              ? "bg-blue-600 text-white shadow"
+              : "bg-white text-blue-600 border border-blue-200 hover:bg-blue-50"}
+          `}
+        >
+          View All
+        </button>
+
+        {Array.isArray(data) && data.length > 0 ? (
+          data.map((dept) => {
+            const idStr = String(dept.id);
+            return (
+              <button
+                key={idStr}
+                onClick={() => setFilter(idStr)}
+                aria-pressed={filter === idStr}
+                className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-sm font-medium transition
+                  ${filter === idStr
+                    ? "bg-blue-600 text-white shadow"
+                    : "bg-white text-blue-600 border border-blue-200 hover:bg-blue-50"}
+                `}
+              >
+                {dept.name}
+              </button>
+            );
+          })
+        ) : (
+          <p className="text-sm text-slate-500 px-2">No departments</p>
+        )}
       </div>
 
-      <FileBar filter={filter}/>
+      <FileBar filter={filter} />
     </div>
   );
 };

@@ -12,7 +12,7 @@ const File = () => {
     <div>
       {isOpen && <NewFileBox />}
       <div className=''>
-        <h1 className='font-semibold mt-4 text-2xl text-gray-900 flex items-center'>Admin Dashboard</h1>
+        <h1 className='font-semibold mt-2 text-2xl text-gray-900 flex items-center'>Admin Dashboard</h1>
 
       </div>
       <div>

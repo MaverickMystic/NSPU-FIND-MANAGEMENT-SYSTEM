@@ -8,9 +8,9 @@ const Setting = () => {
     <div className="flex h-screen w-full overflow-hidden">
       {/* Sidebar */}
       <SideBar />
-
+ 
       {/* Main Content */}
-      <div className="flex-1 bg-bg-button overflow-auto p-4">
+      <div className="flex-1 bg-white overflow-auto p-4">
         <NavBar/>
         <Outlet />
       </div>
