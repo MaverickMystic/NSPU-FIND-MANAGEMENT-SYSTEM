@@ -10,10 +10,10 @@ import ManagePassword from "./ManagePassword";
 import profileImg from "../images/user.png";
 import { useNavigate } from "react-router-dom";
 import CustomAlert from "../components/CustomAlert";
-
+import {useTranslation} from 'react-i18next';
 const Profile = () => {
 
-
+   const { t } = useTranslation();
   const { data: UserData, error: UserError, refetch } = useUser();
   const { data: Ddata, error: Derror } = useDepartment();
   const [avatar, setavatar] = useState<string>(
@@ -201,15 +201,13 @@ const Profile = () => {
                 accept="image/*"
                 onChange={imageOnChangeHandler}
               />
-              <h1 className="text-sm font-light mt-2">
-                Update your profile here
-              </h1>
+            
               <button
                 onClick={ImageUpload}
                 className="bg-text p-2 rounded-sm text-black  bg-gray-400 hover:bg-gray-300 hover:text-black w-1/2"
                 type="button"
               >
-                Upload
+               {t("upload")}
               </button>
             </div>
             {showAlert && (
@@ -227,7 +225,7 @@ const Profile = () => {
           <div className="h-4/5 w-full flex flex-col gap-2 border-2">
             {/* intro */}
             <div className="bg-card rounded-md h-14 flex justify-center">
-              <p className="flex items-center">Manage Your Profile</p>
+              <p className="flex items-center">{t("manage_profile")}</p>
             </div>
 
             {/* info */}
@@ -236,7 +234,7 @@ const Profile = () => {
                 <div className="flex flex-col w-full">
                   <div className="flex flex-col mt-10">
                     <label className="font-bold text-lg text-gray-700">
-                      Name
+                      {t("name")}
                     </label>
                     <input
                       type="text"
@@ -251,7 +249,7 @@ const Profile = () => {
                   </div>
                   <div className="flex flex-col mt-16">
                     <label className="font-bold text-lg text-gray-700">
-                      Role
+                      {t("role")}
                     </label>
                     <input
                       type="text"
@@ -262,7 +260,7 @@ const Profile = () => {
                   </div>
                   <div className="flex flex-col mt-16">
                     <label className="font-bold text-lg text-gray-700">
-                      Department
+                     {t("department")}
                     </label>
                     <input
                       type=""
@@ -276,7 +274,7 @@ const Profile = () => {
                 <div className="flex flex-col w-full">
                   <div className="flex flex-col mt-10">
                     <label className="font-bold text-lg text-gray-700">
-                      Email
+                      {t("email")}
                     </label>
                     <input
                       type="text"
@@ -292,7 +290,7 @@ const Profile = () => {
                   </div>
                   <div className="flex flex-col mt-16">
                     <label className="font-bold text-lg text-gray-700">
-                      phone
+                      {t("phone")}
                     </label>
                     <input
                       type="text"
@@ -308,7 +306,7 @@ const Profile = () => {
                   </div>
                   <div className="flex flex-col mt-16">
                     <label className="font-bold text-lg text-gray-700">
-                      Unniversity/Ministry
+                      {t("university/ministry")}
                     </label>
                     <input
                       type="text"
@@ -330,7 +328,7 @@ const Profile = () => {
                   disabled={isSame}
                   className="bg-text p-3 rounded-sm text-black bg-gray-400 hover:bg-gray-300 hover:text-black m-4 w-1/2"
                 >
-                  Update
+                  {t("update")}
                 </button>
               </div>
             </div>

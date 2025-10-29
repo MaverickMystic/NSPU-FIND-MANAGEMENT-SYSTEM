@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import SideBar from "../components/SideBar";
 import Nav from "../components/Nav";
-
+import { useTranslation } from "react-i18next";
 import supabase from "../database/supabase_client";
 import { useCurrentUser } from "../utils/UserDetailContext";
 
@@ -10,7 +10,7 @@ const Main = () => {
   const {id}=useCurrentUser();
   const [remainder, setRemainder] = useState<any>([]);
 
-
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (id) {
@@ -43,7 +43,7 @@ const Main = () => {
           if(window.electronAPI?.notify){
             await window.electronAPI.notify({
               title:"New File added",
-              body:`${file.name} is added to your department`
+              body:`${file.name +t("is_added_to_your_department")}`
             })
           }
 
@@ -64,7 +64,7 @@ const Main = () => {
                   user_id: id,
                   file_id: file.id,
                   title: `${file.name} (New File added)`,
-                  body: `${file.name} is added to your department`,
+                  body: `${file.name + t("is_added_to_your_department")} `,
                 });
               }
         }
@@ -90,7 +90,7 @@ const Main = () => {
           
                 await window.electronAPI.notify({
                   title: "1 day left",
-                  body: `${file.name} is about to due in less than 1 day`,
+                  body: `${file.name + t("is_about_to_due_in_less_than_1_day")} `,
                 });
               }
               const { error } = await supabase
@@ -98,7 +98,7 @@ const Main = () => {
                 .update({ one_day: true })
                 .eq("id", remainder.id);
               if (error) {
-                alert("hiiiiii");
+                alert("something went wrong with noti");
                 console.log("error", error);
               }
               const { error: history_error } = await supabase
@@ -107,7 +107,7 @@ const Main = () => {
                   user_id:id,
                   file_id: file.id,
                   title: `${file.name} (1 day left)`,
-                  body: `${file.name} is about to due in less than 1 day`,
+                  body: `${file.name+t("is_about_to_due_in_less_than_1_day")} `,
                 });
               if (history_error) {
                 console.log("Fialed to add history");

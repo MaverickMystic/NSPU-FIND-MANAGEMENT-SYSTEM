@@ -5,8 +5,9 @@ import { password, PasswordSchema } from "../schema/inputSchema";
 import supabase from "../database/supabase_client";
 import { useUser } from "../hooks/useUser";
 import CustomAlert from "../components/CustomAlert";
-
+import { useTranslation } from "react-i18next";
 const ManagePassword = () => {
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -61,7 +62,7 @@ const ManagePassword = () => {
         <div className="flex flex-col m-14">
           <div className="flex flex-col mt-10">
             <label className="font-bold text-lg text-gray-700">
-              Old Password
+             {t("old_password")}
             </label>
             <input
               type="password"
@@ -77,7 +78,7 @@ const ManagePassword = () => {
 
           <div className="flex flex-col mt-10">
             <label className="font-bold text-lg text-gray-700">
-              New Password
+              {t("new_password")}
             </label>
             <input
               type="password"
@@ -92,7 +93,7 @@ const ManagePassword = () => {
           </div>
           <div className="flex flex-col mt-10">
             <label className="font-bold text-lg text-gray-700">
-              Confirm Password
+              {t("confirm_password")}
             </label>
             <input
               type="password"
@@ -111,7 +112,7 @@ const ManagePassword = () => {
               disabled={isLoading}
               className="bg-text  hover:cursor p-3 rounded-sm text-black bg-gray-400  hover:bg-gray-300 hover:text-black m-4 w-fit"
             >
-              Update
+              {t("update")}
             </button>
           </div>
         </div>

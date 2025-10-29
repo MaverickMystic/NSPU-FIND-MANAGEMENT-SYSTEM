@@ -8,17 +8,17 @@ import {
   MdCancel,
   MdCheckCircle,
   MdDownloadForOffline,
+  MdChevronLeft,
+  MdChevronRight,
 } from "react-icons/md";
-
 import { useSearch } from "../utils/SearchContext";
-
 import CustomAlert from "./CustomAlert";
 import SkeletonItem from "./SkeletonLoader";
 import { Link } from "react-router-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useUser } from "../hooks/useUser";
-
+import { useTranslation } from "react-i18next";
 gsap.registerPlugin(ScrollTrigger);
 
 type fileBarProps = {
@@ -57,12 +57,12 @@ const FileBar = ({
   inbox,
   outbox,
 }: filterProps) => {
-  let { data: AllFIles, isLoading, error, refetch } = useFile();
-  let filteredFiles = [];
+  const { t } = useTranslation();
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
   const { search } = useSearch();
   const { data: user } = useUser();
   const searchTerm = search.name.toLowerCase();
-
   const [date, setDate] = useState("");
   const [done, setDone] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -71,10 +71,13 @@ const FileBar = ({
   const [message, Setmessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
 
+  const { data: AllFiles, isLoading, error, refetch } = useFile(searchTerm, date, page, limit);
+  let filteredFiles = [];
+
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!AllFIles) return;
+    if (!AllFiles?.data) return;
 
     const elements = containerRef.current?.querySelectorAll(".file-item");
     if (!elements) return;
@@ -95,7 +98,7 @@ const FileBar = ({
         },
       }
     );
-  }, [AllFIles]);
+  }, [AllFiles]);
 
   if (isLoading) {
     return (
@@ -113,19 +116,13 @@ const FileBar = ({
   if (!user?.department_id) {
     return <p className="text-center text-gray-500 mt-10">No files available</p>;
   }
-  filteredFiles = AllFIles?.filter((f) => {
-     if (department && !f.department_ids?.includes(department)) return false;
 
-  // inbox filter
-  if (inbox === "inbox" && f.inboxoroutbox !== "inbox") return false;
-
-  // outbox filter
-  if (outbox === "outbox" && f.inboxoroutbox !== "outbox") return false;
-
-  // category filter
-  if (category && !f.department_ids?.includes(category)) return false;
-
-  return true;
+  filteredFiles = AllFiles?.data?.filter((f) => {
+    if (department && !f.department_ids?.includes(department)) return false;
+    if (inbox === "inbox" && f.inboxoroutbox !== "inbox") return false;
+    if (outbox === "outbox" && f.inboxoroutbox !== "outbox") return false;
+    if (category && !f.department_ids?.includes(category)) return false;
+    return true;
   })
     .filter((f) => {
       if (!keyword || keyword === "all") return true;
@@ -222,18 +219,21 @@ const FileBar = ({
 
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDate(e.target.value);
+    setPage(1); // Reset to first page when date changes
   };
 
   const handleNoti = async (id: any, userId: any) => {
     console.log(id, userId, noti);
   };
 
+  const totalPages = AllFiles?.totalPages || 1;
+
   return (
     <div>
       {/* Search bar */}
       <div className="flex flex-row justify-end gap-2 mb-2 items-center">
         <h1 className="font-semibold text-sm flex items-center text-gray-700">
-          Search By Date -
+          {t("search_by_date")} -
         </h1>
         <input
           onChange={handleDateChange}
@@ -268,7 +268,6 @@ const FileBar = ({
 
                 {/* Right: actions (overlayed to avoid layout shift) */}
                 <div className="flex items-center gap-2">
-                  {/* Default: due date (fades out on hover but keeps space) */}
                   <span className="text-xs text-gray-500 transition-opacity duration-150 opacity-100 group-hover:opacity-0">
                     Due: {n.duedate ? n.duedate.split("T")[0] : "None"}
                   </span>
@@ -276,7 +275,6 @@ const FileBar = ({
 
                 {/* Hover actions (absolute, overlay) */}
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none group-hover:pointer-events-auto">
-                  {/* Download Button */}
                   <button
                     onClick={(e) => {
                       e.preventDefault();
@@ -287,8 +285,6 @@ const FileBar = ({
                   >
                     <MdDownloadForOffline className="text-sm" />
                   </button>
-
-                  {/* Status Button */}
                   <button
                     onClick={(e) => {
                       e.preventDefault();
@@ -305,8 +301,6 @@ const FileBar = ({
                       <MdCancel className="text-sm" />
                     )}
                   </button>
-
-                  {/* Delete Button */}
                   <button
                     onClick={(e) => {
                       e.preventDefault();
@@ -322,6 +316,29 @@ const FileBar = ({
             </Link>
           ))
         )}
+      </div>
+
+      {/* Pagination Controls */}
+      <div className="flex justify-between items-center mt-4">
+        <div className="text-sm text-gray-600">
+          Page {page} of {totalPages}
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+            disabled={page === 1}
+            className="flex items-center justify-center p-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition"
+          >
+            <MdChevronLeft className="text-sm" />
+          </button>
+          <button
+            onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
+            disabled={page === totalPages}
+            className="flex items-center justify-center p-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition"
+          >
+            <MdChevronRight className="text-sm" />
+          </button>
+        </div>
       </div>
 
       {showAlert && (

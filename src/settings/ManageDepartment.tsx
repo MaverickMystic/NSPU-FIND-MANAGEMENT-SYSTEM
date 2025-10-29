@@ -5,13 +5,14 @@ import React, { useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { AiOutlineDelete } from "react-icons/ai";
 import { BiSolidEdit } from "react-icons/bi";
-
+import { useTranslation } from "react-i18next";
 type departmentProps = {
   id: string;
   name: string;
 };
 
 const ManageDepartment = () => {
+  const { t } = useTranslation();
   const {
     data: departmentData,
     error,
@@ -34,7 +35,7 @@ const ManageDepartment = () => {
   if (DepartmentLoading)
     return (
       <p className="text-white flex justify-center items-center">
-        Loading files...
+        Loading departments...
       </p>
     );
   if (error) return <p className="text-red-500">Failed to load files</p>;
@@ -135,16 +136,16 @@ const ManageDepartment = () => {
   return (
     <div>
       <div>
-        <h1 className="font-medium text-lg">Manage Department</h1>
+        <h1 className="font-bold text-lg">{t("manage_departments")}</h1>
         <h1 className="text-sm font-light mt-2">
-          You can manage the departments like inserting , deleting and updating
+          {t("department_text")}
         </h1>
         <hr className="text-gray-800 border-gray-700 bg-gray-700 mt-2" />
       </div>
       <div className="flex flex-row justify-between gap-5">
         {/* categoryList */}
         <div className="w-full">
-          <h1 className="font-medium text-md mt-3 mb-4">Department Lists</h1>
+          <h1 className="font-semibold text-md mt-3 mb-4">{t("department_list")}</h1>
           {departmentData?.map((n, i) => (
             <div
               key={i}
@@ -170,11 +171,11 @@ const ManageDepartment = () => {
 
         {/* addCategory */}
         <div className="w-full">
-          <h1 className="font-medium text-md mt-3 mb-4">Add New Department</h1>
+          <h1 className="font-semibold text-md mt-3 mb-4">{t("add_new_department")}</h1>
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="border horver:bg-gray-700 hover:shadow-lg border-gray-600 h-40 p-3 justify-between rounded-lg flex flex-col gap-5">
               <div className="flex flex-col gap-5">
-                <label className="ms-2">Enter Department Name</label>
+                <label className="ms-2">{t("enter_department_name")}</label>
                 <input
                   type="text"
                   {...register("name", {
@@ -192,9 +193,9 @@ const ManageDepartment = () => {
               <div className="flex justify-end gap-2">
                 <button
                   disabled={isLoading}
-                  className="bg-card border border-black text-center cursor-pointer px-8 rounded-xl hover:bg-bg-button hover:text-black"
+                  className="bg-card border py-1 border-black text-center cursor-pointer px-8 rounded-xl hover:bg-bg-button hover:text-white hover:bg-black"
                 >
-                  {editmode ? "Update" : "Add"}
+                  {editmode ? t("update") : t("add")}
                 </button>
                 {editmode && (
                   <button
@@ -205,9 +206,9 @@ const ManageDepartment = () => {
                       setEditmode(false);
                       reset();
                     }}
-                    className="bg-card border border-black text-center cursor-pointer px-8 rounded-xl hover:bg-bg-button hover:text-black"
+                    className="bg-card border border-black text-center cursor-pointer py-1 px-8 rounded-xl hover:bg-bg-button hover:text-white hover:bg-black"
                   >
-                    Cancel
+                  {  t("cancel")}
                   </button>
                 )}
               </div>

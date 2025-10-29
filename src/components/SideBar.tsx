@@ -10,7 +10,7 @@ import { CiInboxIn, CiInboxOut } from "react-icons/ci";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useBox } from "../utils/FileContext";
 import { logout } from "../database/Logout";
-
+import { useTranslation } from "react-i18next";
 import gsap from "gsap";
 import { useCurrentUser } from "../utils/UserDetailContext";
 
@@ -23,7 +23,7 @@ const DEFAULT_WIDTH = 300;
 
 const SideBar = () => {
   const { isOpen, setOpen } = useBox();
-
+  const { t } = useTranslation();
   const { name, role, email } = useCurrentUser();
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,13 +48,13 @@ const SideBar = () => {
   };
 
   const navLinks = [
-    { icon: HiOutlineOfficeBuilding as IconType, label: "Dashboard", path: "/department" },
-    { icon: LuFolderClosed as IconType, label: "Files", path: "/" },
-    { icon: CiInboxIn as IconType, label: "Inbox", path: "/inbox" },
-    { icon: CiInboxOut as IconType, label: "Outbox", path: "/outbox" },
-    { icon: FaSchool as IconType, label: "School's Announcement", path: "/school" },
-    { icon: TiTags as IconType, label: "Important", path: "/tags" },
-    { icon: IoSettingsOutline as IconType, label: "Settings", path: "/setting" },
+    { icon: HiOutlineOfficeBuilding as IconType, label: t("dashboard"), path: "/department" },
+    { icon: LuFolderClosed as IconType, label: t("files"), path: "/" },
+    { icon: CiInboxIn as IconType, label:t("inbox"), path: "/inbox" },
+    { icon: CiInboxOut as IconType, label: t("outbox"), path: "/outbox" },
+    { icon: FaSchool as IconType, label: t("school_announcements"), path: "/school" },
+    { icon: TiTags as IconType, label: t("important"), path: "/tags" },
+    { icon: IoSettingsOutline as IconType, label: t("settings"), path: "/setting" },
   ];
 
   const filteredLinks = navLinks.filter((link) => !(role === "user" && link.label === "Dashboard"));
@@ -175,7 +175,7 @@ const SideBar = () => {
             <FaRegFileLines className="text-xl" />
             <FiPlus className="text-xl" />
           </div>
-          <p className="text-gray-800 mt-2 text-sm">New File</p>
+          <p className="text-gray-800 mt-2 text-sm"> {t("new_file")}</p>
         </div>
       )}
 
@@ -202,7 +202,7 @@ const SideBar = () => {
           ref={addToNavRefs}
         >
           <IoLogOutOutline className="text-xl text-blue-100" />
-          <span className="font-medium">Logout</span>
+          <span className="font-medium">{t("logout")}</span>
         </div>
       </div>
     </div>

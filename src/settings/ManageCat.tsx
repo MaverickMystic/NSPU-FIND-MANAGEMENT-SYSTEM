@@ -5,13 +5,14 @@ import React, { useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { AiOutlineDelete } from "react-icons/ai";
 import { BiSolidEdit } from "react-icons/bi";
-
+import { useTranslation } from "react-i18next";
 type categoryProps = {
   id?: string;
   name?: string;
 };
 
 const ManageCat = () => {
+  const { t } = useTranslation();
   const {
     data: CategoryData,
     error,
@@ -35,7 +36,7 @@ const ManageCat = () => {
   if (CategoryLoading)
     return (
       <p className="text-white flex justify-center items-center">
-        Loading files...
+        Loading catrgories...
       </p>
     );
   if (error) return <p className="text-red-500">Failed to load files</p>;
@@ -143,16 +144,16 @@ const ManageCat = () => {
   return (
     <div>
       <div>
-        <h1 className="font-medium text-lg">Manage Category</h1>
+        <h1 className="font-bold text-lg">{t("manage_categories")}</h1>
         <h1 className="text-sm font-light mt-2">
-          You can manage the categories like inserting , deleting and updating
+          {t("category_text")}
         </h1>
         <hr className="text-gray-800 border-gray-700 bg-bg mt-2" />
       </div>
       <div className="flex flex-row justify-between gap-5">
         {/* categoryList */}
         <div className="w-full">
-          <h1 className="font-medium text-md mt-3 mb-4">Category List</h1>
+          <h1 className="font-semibold text-md mt-3 mb-4">{t("category_list")}</h1>
           {CategoryData?.map((n) => (
             <div
               key={n.id}
@@ -178,11 +179,11 @@ const ManageCat = () => {
 
         {/* addCategory */}
         <div className="w-full">
-          <h1 className="font-medium text-md mt-3 mb-4">Add New Category</h1>
+          <h1 className="font-semibold text-md mt-3 mb-4">{t("add_new_category")}</h1>
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="border border-gray-600 hover:bg-card hover:shadow-lg h-40 p-3 justify-between rounded-lg flex flex-col gap-5">
               <div className="flex flex-col gap-5">
-                <label className="ms-2">Enter Category Name</label>
+                <label className="ms-2">{t("enter_category_name")}</label>
                 <input
                   type="text"
                   {...register("name", {
@@ -200,14 +201,14 @@ const ManageCat = () => {
               <div className="flex justify-end">
                 <button
                   disabled={isLoading || CategoryLoading}
-                  className="bg-card border-black border  text-center cursor-pointer px-8 rounded-xl hover:text-white"
+                  className="bg-card border-black border  text-center py-1 cursor-pointer px-8 rounded-xl hover:text-white hover:bg-black   "
                 >
-                  {editmode ? "Update" : "Add"}
+                  {editmode ? t("update") : t("add")}
                 </button>
                 {editmode && (
                   <button
                     type="button"
-                    className="bg-card border-black border ms-3  text-center cursor-pointer px-8 rounded-xl hover:text-white"
+                    className="bg-card border-black border ms-3 py-1 text-center cursor-pointer px-8 rounded-xl hover:text-white hover:bg-black "
                     onClick={() => {
                       setEditmode(false);
                       setEditid("");
@@ -215,7 +216,7 @@ const ManageCat = () => {
                       reset();
                     }}
                   >
-                    Cancel
+                    {t("cancel")}
                   </button>
                 )}
               </div>

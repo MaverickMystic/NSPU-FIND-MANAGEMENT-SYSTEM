@@ -12,7 +12,7 @@ import { useCategory } from "../hooks/useCategory";
 import { useDepartment } from "../hooks/useDepartment";
 import CustomAlert from "./CustomAlert";
 import { useAllUser } from "../hooks/useAllUser";
-
+import { useTranslation } from "react-i18next";
 type FileRow = {
   id: string;
   name: string;
@@ -33,6 +33,7 @@ type FileRow = {
 type InsertFileRow = Omit<FileRow, "id">;
 
 const NewFileBox = () => {
+  const { t } = useTranslation();
   const { isOpen, setOpen } = useBox();
   const [filePath, setFilePath] = useState<string>("");
   const [filename, setFilename] = useState<string>("");
@@ -126,10 +127,9 @@ const NewFileBox = () => {
       const uniqueName = `${categoryName}/${Date.now()}_${originalName}`;
       const realName = format(uniqueName);
 
-      const mimeType = mime.getType(originalName) || "application/octet-stream";
-      const fileBlob = new Blob([fileBuffer], { type: mimeType });
+       const mimeType = mime.getType(originalName) || "application/octet-stream";
+      const fileBlob = new Blob([new Uint8Array(fileBuffer)], { type: mimeType });
       const dueDateValue = data.duedate === "" ? null : data.duedate;
-
       const { data: UploadData, error: UploadError } = await supabase.storage
         .from("userfile")
         .upload(realName, fileBlob, { upsert: true });
@@ -233,15 +233,15 @@ const NewFileBox = () => {
       >
         {/* blue header to match sidebar */}
         <div className="flex items-center justify-between px-6 py-4 bg-blue-600">
-          <h3 className="text-lg font-semibold text-white">Upload File</h3>
+          <h3 className="text-lg font-semibold text-white">{t("upload_file")}</h3>
           <div className="flex items-center gap-3">
             <select
               {...register("inboxoroutbox")}
               className="rounded px-3 py-2 text-sm bg-white text-blue-700"
             >
-              <option value="inbox">Inbox</option>
-              <option value="outbox">Outbox</option>
-              <option value="school">School</option>
+              <option value="inbox">{t("inbox_file")}</option>
+              <option value="outbox">{t("outbox_file")}</option>
+              <option value="school">{t("school_file")}</option>
             </select>
             <button
               aria-label="Close"
@@ -260,7 +260,7 @@ const NewFileBox = () => {
             className="rounded-md border-2 border-dashed border-blue-200 p-6 flex flex-col items-center justify-center gap-3 cursor-pointer hover:bg-blue-50 transition min-h-[120px]"
           >
             <MdOutlineFileUpload className="text-4xl text-blue-600" />
-            <div className="text-base font-medium text-slate-800">{filename || "Click to choose a file"}</div>
+            <div className="text-base font-medium text-slate-800">{filename || t("click_to_select_file")}</div>
             <div className="text-sm text-slate-400 break-words w-full text-center">{filePath}</div>
             <input type="hidden" {...register("path")} />
             <input type="hidden" {...register("filetype")} />
@@ -268,24 +268,24 @@ const NewFileBox = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-slate-700">File Name</label>
+              <label className="text-sm font-medium text-slate-700">{t("file_name")}</label>
               <input
                 {...register("name")}
                 type="text"
-                className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm"
-                placeholder="Enter file name"
+                className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-black text-sm"
+                placeholder={t("enter_file_name")}
                 onChange={(e) => setFilename(e.target.value)}
               />
               {errors.name && <div className="text-xs text-red-600 mt-1">{errors.name.message as string}</div>}
             </div>
 
             <div>
-              <label className="text-sm font-medium text-slate-700">Category</label>
+              <label className="text-sm font-medium text-slate-700">{t("file_category")}</label>
               <select
                 {...register("category_id")}
-                className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm"
+                className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
               >
-                <option value="">Select Category</option>
+                <option value="">{t("select_category")}</option>
                 {Cdata?.map((n: any) => (
                   <option key={n.id} value={n.id}>
                     {n.name}
@@ -298,22 +298,22 @@ const NewFileBox = () => {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-slate-700">Department</label>
+              <label className="text-sm font-medium text-slate-700">{t("file_department")}</label>
               {selectedInOut === "school" ? (
-                <div className="mt-2 rounded px-3 py-2 bg-blue-50 text-sm text-blue-700">All Departments (School)</div>
+                <div className="mt-2 rounded px-3 py-2 bg-blue-50 text-sm text-blue-700">{t("all_departments")}</div>
               ) : (
                 <div className="relative mt-2">
                   <button
                     type="button"
                     onClick={() => setDropdownOpen(!isDropdownOpen)}
-                    className="w-full text-left rounded px-3 py-2 border bg-white text-slate-800 text-sm"
+                    className="w-full text-left rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
                   >
                     {selectedDepartments.length > 0
                       ? selectedDepartments.map((id) => Ddata.find((d: any) => d.id === id)?.name).join(", ")
-                      : "Select Departments"}
+                      :t("select_department") }
                   </button>
                   {isDropdownOpen && (
-                    <div className="absolute z-20 mt-2 w-full bg-white border rounded shadow max-h-48 overflow-y-auto">
+                    <div className="absolute z-20 mt-2 w-full bg-white border border-black/20 rounded shadow max-h-48 overflow-y-auto">
                       {Ddata?.map((dept: any) => (
                         <div
                           key={dept.id}
@@ -335,41 +335,36 @@ const NewFileBox = () => {
             </div>
 
             <div>
-              <label className="text-sm font-medium text-slate-700">Due Date (optional)</label>
+              <label className="text-sm font-medium text-slate-700">{t("due_date")+t("optional")}</label>
               <input
                 type="datetime-local"
                 {...register("duedate")}
-                className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm"
+                className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
               />
               {errors.duedate && <div className="text-xs text-red-600 mt-1">{errors.duedate.message as string}</div>}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 items-center">
+          <div className="grid grid-cols-2 gap-4 items-center ">
             <div>
-              <label className="text-sm font-medium text-slate-700">Sender (optional)</label>
-              <input {...register("sender")} type="text" className="mt-2 w-full rounded px-3 py-2 border bg-white text-slate-800 text-sm" />
+              <label className="text-sm font-medium text-slate-700">{t("sender")+t("optional")}</label>
+              <input {...register("sender")} type="text" className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm" />
               {errors.sender && <div className="text-xs text-red-600 mt-1">{errors.sender.message as string}</div>}
             </div>
-
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-slate-700">Show File to Others</label>
-                <input {...register("visible")} type="checkbox" defaultChecked className="scale-110 accent-blue-600" />
-              </div>
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-slate-700">Mark as Important</label>
+              
+              <div className="flex items-center justify-between mt-2">
+                <label className="text-sm font-medium text-slate-700">{t("mark_as_important")}</label>
                 <input {...register("important")} type="checkbox" className="scale-110 accent-blue-600" />
               </div>
-            </div>
+   
           </div>
 
           <div className="flex justify-end gap-4 pt-3">
             <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded border bg-white text-blue-700 text-sm">
-              Cancel
+              {t("cancel")}
             </button>
             <button type="submit" disabled={isUploading} className="px-5 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 text-sm disabled:opacity-60">
-              {isUploading ? "Uploading..." : "Upload"}
+              {isUploading ? t("uploading") :  t("upload_file")}
             </button>
           </div>
         </form>

@@ -4,12 +4,13 @@ import { MdOutlineNotificationsActive } from "react-icons/md";
 import { IoSearch } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { CiLock } from "react-icons/ci";
-
+import { useTranslation } from "react-i18next";
 import { useSearch } from "../utils/SearchContext";
 import NotiBar from "./NotiBar";
 import { useCurrentUser } from "../utils/UserDetailContext";
-
+import i18n from "../i18n";
 const Nav = () => {
+  const { t } = useTranslation();
   const { name: username, role } = useCurrentUser();
   const [open, isOpen] = useState(false);
   const { search, setsearch } = useSearch();
@@ -27,6 +28,11 @@ const Nav = () => {
   const handlesearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setsearchTerm(e.target.value);
   };
+  const toggleLanguage = () => {
+    const currentLang = i18n.language;
+    const newLang = currentLang === "en" ? "mm" : "en";
+    i18n.changeLanguage(newLang);
+  }
 
   return (
     <div className="w-full px-4 py-4">
@@ -41,7 +47,7 @@ const Nav = () => {
               <IoSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-400" />
               <input
                 type="text"
-                placeholder="Search Files"
+                placeholder={t("search_files")}
                 value={searchTerm}
                 onChange={handlesearchChange}
                 className="w-full pl-10 pr-3 h-10 rounded-full bg-white text-slate-800 placeholder:text-blue-400 border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-200 transition"
@@ -51,16 +57,8 @@ const Nav = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            {role === "admin" && (
-              <Link
-                to={"/hidden"}
-                className="p-2 rounded-md hover:bg-blue-50 transition"
-                aria-label="Hidden"
-              >
-                <CiLock className="text-2xl text-blue-600" />
-              </Link>
-            )}
-
+           {/* en and myan  */}
+             <button onClick={toggleLanguage} className="text-blue-600 font-bold text-md hover:bg-blue-50 transition">{t('lang')}</button>
             <button
               onClick={() => setNotiBar(!notiBar)}
               className="p-2 rounded-md hover:bg-blue-50 transition"

@@ -2,13 +2,14 @@ import React, { useState } from "react";
 import FileBar from "../components/fileBar";
 import { useCategory } from "../hooks/useCategory";
 import { useUser } from "../hooks/useUser";
-
+import { useTranslation } from "react-i18next";
 type CategoryBarProps = {
   inbo?: string;
   outbo?: string;
 };
 
 const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo }) => {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<string>("all");
   const { data, error, isLoading } = useCategory();
   const { data: Userdata, error: UserError } = useUser();
@@ -16,7 +17,7 @@ const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo }) => {
   if (isLoading)
     return (
       <p className="text-slate-700 flex justify-center items-center">
-        Loading...
+       { t("please_wait")}
       </p>
     );
   if (error) return <p className="text-red-500">Failed to load categories</p>;
@@ -41,7 +42,7 @@ const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo }) => {
             }
           `}
         >
-          View All
+      {   t("view_all")}
         </button>
 
         {Array.isArray(data) && data.length > 0 ? (

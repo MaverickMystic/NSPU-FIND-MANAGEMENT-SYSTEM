@@ -7,7 +7,7 @@ import { FaEdit } from "react-icons/fa";
 import { useOnlyCategory } from "../hooks/useOnlyCategory";
 import { useOnlyDepartment } from "../hooks/useOnlyDepartment";
 import FileEdit from "../components/fileEdit";
-
+import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "../utils/UserDetailContext";
 
 type FileData = {
@@ -30,6 +30,7 @@ type FileData = {
  const imageTypes=["png","jpg","jpeg","gif","webp"];
 
 const Detail = () => {
+  const { t } = useTranslation();
   const { id } = useParams();
   const {role}=useCurrentUser()
   const {
@@ -96,7 +97,7 @@ const Detail = () => {
         {/* nav */}
         <div className="mt-5 flex w-full  h-full mb-2  flex-row justify-end">
           <span className="me-5 text-sm font-light">
-            Uploaded at :{fileData.created_at.split("T")[0]}
+            {t("uploaded_at")} :{fileData.created_at.split("T")[0]}
           </span>
         </div>
         {/* metaData */}
@@ -104,21 +105,21 @@ const Detail = () => {
           <div className="flex flex-row justify-between border -mt-1 border-orange-100 m-4 p-5">
             <div>
               <p className="text-sm">
-                <strong>Name:</strong> {fileData.name}
+                <strong>{t("file_name")}:</strong> {fileData.name}
               </p>
               <p className="text-sm">
-                <strong>Size:</strong>{" "}
+                <strong>{t("file_size")}:</strong>{" "}
                 {(fileData.size / (1024 * 1024)).toFixed(2)} MB
               </p>
               <p className="text-sm">
-                <strong>Due date:</strong>{" "}
+                <strong>{t("file_due_date")}:</strong>{" "}
                 {fileData.duedate?.split("T")[0] || "None"}
               </p>
               <p className="text-sm">
-                <strong>Category:</strong> {categoryData?.name}
+                <strong>{t("file_category")}: </strong> {categoryData?.name}
               </p>
               <p className="text-sm">
-                <strong>Department:</strong>{" "}
+                <strong>{t("file_department")}:</strong>{" "}
                 {departmentData
                   ?.map((dep: { name: string }) => dep.name)
                   .join(",") || "None"}
@@ -126,15 +127,12 @@ const Detail = () => {
             </div>
             <div>
               <p className="text-sm">
-                <strong>Sender:</strong>{" "}
+                <strong>{t("sender")}:</strong>{" "}
                 {fileData.sender === "" ? "None" : fileData.sender}
               </p>
+           
               <p className="text-sm">
-                <strong>Receiver:</strong>{" "}
-                {fileData.receiver === "" ? "None" : fileData.receiver}
-              </p>
-              <p className="text-sm">
-                <strong>Type:</strong> {fileData.inboxoroutbox}
+                <strong>{t("file_type")}:</strong> {fileData.inboxoroutbox}
               </p>
               
             </div>
@@ -153,7 +151,7 @@ const Detail = () => {
           ) : (
             // Other files: show download button
             <div className="flex flex-col items-center">
-              <p className="mb-4">Preview not available for this file type</p>
+              <p className="mb-4">{t("preview")}</p>
               <a
                 href={
                   publicUrl

@@ -9,7 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './utils/AuthContext';
 import { FileSearchProvider } from './utils/SearchContext';
 import { CurrentUserProvider } from './utils/UserDetailContext';
-
+import './i18n';
 const queryClient = new QueryClient();
 
 const rootEl = document.getElementById('root') as HTMLElement | null;

@@ -10,8 +10,9 @@ import { useDepartment } from "../hooks/useDepartment";
 import { AiOutlineUserDelete } from "react-icons/ai";
 import supabaseAdmin from "../database/supabase_admin";
 import CustomAlert from "../components/CustomAlert";
-
+import { useTranslation } from "react-i18next";
 const ManageUser = () => {
+  const { t } = useTranslation();
   const [showAlert,setShowAlert]=useState(false);
   const [message,setMessage]=useState("");
   const {
@@ -36,7 +37,7 @@ const ManageUser = () => {
         Loading Users...
       </p>
     );
-  if (UserError) return <p className="text-red-500">Failed to load files</p>;
+  if (UserError) return <p className="text-red-500">Failed to load users</p>;
 
   const handleDepartment = async (id: any, depart: any) => {
     console.log(id, depart);
@@ -101,16 +102,16 @@ const ManageUser = () => {
   return (
     <div>
       <div>
-        <h1 className="font-medium text-lg">Manage User</h1>
+        <h1 className="font-bold text-lg">{t("manage_users")}</h1>
         <h1 className="text-sm font-light mt-2">
-          You can manage user like changing roles and departments
+          {t("user_text")}
         </h1>
         <hr className="text-gray-800 border-gray-700 bg-gray-700 mt-2" />
       </div>
       <div className="">
         {/* userList */}
         <div className="w-full">
-          <h1 className="font-medium text-md mt-3 mb-4">User Lists</h1>
+          <h1 className="font-bold text-md mt-3 mb-4">{t("user_list")}</h1>
           {Array.isArray(UserData) &&
             UserData?.map((n) => (
               <div

@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { useDepartment } from "../hooks/useDepartment";
 import FileBar from "../components/fileBar";
+import { useTranslation } from "react-i18next";
 
 const DepartmentBar: React.FC = () => {
   const { data, error, isLoading } = useDepartment();
   const [filter, setFilter] = useState<string>("all");
-
+  const { t } = useTranslation();
   if (isLoading)
-    return <p className="text-slate-700 flex justify-center items-center">Loading files...</p>;
+    return <p className="text-slate-700 flex justify-center items-center">{t("please_wait")}</p>;
   if (error) return <p className="text-slate-700">Failed to load files</p>;
 
   return (
@@ -27,7 +28,7 @@ const DepartmentBar: React.FC = () => {
               : "bg-white text-blue-600 border border-blue-200 hover:bg-blue-50"}
           `}
         >
-          View All
+         {t("view_all")}
         </button>
 
         {Array.isArray(data) && data.length > 0 ? (
@@ -49,7 +50,7 @@ const DepartmentBar: React.FC = () => {
             );
           })
         ) : (
-          <p className="text-sm text-slate-500 px-2">No departments</p>
+          <p className="text-sm text-slate-500 px-2">{t("no_departments_found")}</p>
         )}
       </div>
 

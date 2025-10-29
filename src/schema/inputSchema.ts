@@ -1,44 +1,44 @@
 import * as z from "zod";
-
+import i18n from "i18next";
 export const SignUpSchema = z.object({
   name: z
-    .string({ message: "Name is required" })
-    .nonempty({ message: "Name is required" })
-    .min(3, { message: "Name must be atleast 3 characters" }),
+    .string({ message:i18n.t("name_is_required") })
+    .nonempty({ message: i18n.t("name_is_required") })
+    .min(3, { message: i18n.t("name_must_be_atleast_3_characters") }),
   email: z
-    .email({ message: "Enter a valid email" })
-    .nonempty({ message: "Email is required" }),
+    .email({ message: i18n.t("enter_valid_email") })
+    .nonempty({ message: i18n.t("email_is_required" )}),
   password: z
-    .string({ message: "Password is required" })
-    .min(6, { message: "Password must be atleast 6 characters" }),
+    .string({ message: i18n.t("password_is_required") })
+    .min(6, { message: i18n.t("password_must_be_atleast_6_characters") }),
 });
 
 export type SignUpForm = z.infer<typeof SignUpSchema>;
 
 export const LoginSchema = z.object({
   email: z
-    .email({ message: "Enter a valid email" })
-    .nonempty({ message: "Email is required" }),
+    .email({ message: i18n.t("enter_valid_email") })
+    .nonempty({ message: i18n.t("email_is_required") }),
   password: z
-    .string({ message: "Password is required" })
-    .min(6, { message: "Password must be atleast 6 characters" }),
+    .string({ message:i18n.t("password_is_required") })
+    .min(6, { message: i18n.t("password_must_be_atleast_6_characters") }),
 });
 export type LoginForm = z.infer<typeof LoginSchema>;
 
 export const newFileSchema = z.object({
   name: z
-    .string({ message: "Name is required" })
-    .nonempty({ message: "Name is required" })
-    .min(3, { message: "Name must be atleast 3 characters" })
-      .regex(/^\S*$/, "Name cannot contain spaces"),
+    .string({ message: i18n.t("name_is_required") })
+    .nonempty({ message: i18n.t('name_is_required') })
+    .min(3, { message: i18n.t('name_must_be_atleast_3_characters') })
+      .regex(/^\S*$/, i18n.t("name_cannot_contain_whitespace")),
   duedate: z.string().nullable().optional(),
   sender: z.string().nullable().optional(),
   receiver: z.string().nullable().optional(),
   important: z.boolean().optional(),
   visible: z.boolean().optional(),
-  category_id: z.string().nonempty({ message: "Please choose category" }),
+  category_id: z.string().nonempty({ message:i18n.t("please-choose_category") }),
   department_ids: z.array(z.uuid()).optional(),
-  path: z.string().min(1, "File is required"),
+  path: z.string().min(1, i18n.t("file_is_required")),
   filetype: z.string(),
   inboxoroutbox: z.string(),
   size: z.number(),
@@ -49,16 +49,16 @@ export type newFile = z.infer<typeof newFileSchema>;
 export const UserRoleEnum = z.string();
 export const UserSchema = z.object({
   name: z
-    .string({ message: "Name is required" })
-    .nonempty({ message: "Name is required" })
-    .min(3, { message: "Name must be atleast 3 characters" }),
+    .string({ message:i18n.t("file_is_required") })
+    .nonempty({ message: i18n.t("name_is_required") })
+    .min(3, { message: i18n.t('name_must_be_atleast_3_characters') }),
   email: z
-    .email({ message: "Enter a valid email" })
-    .nonempty({ message: "Email is required" }),
+    .email({ message:i18n.t("enter_valid-email") })
+    .nonempty({ message:i18n.t("email_is_required") }),
   role: UserRoleEnum.default("user").nullable().optional(),
   department_ids: z.array(z.uuid()).optional(),
-  phone: z.string().min(1, "Phone is required"),
-  university: z.string().min(1, "University is required"),
+  phone: z.string().min(1,i18n.t("phone_is_required")),
+  university: z.string().min(1, i18n.t("university_is_required")),
 });
 export type profile = z.infer<typeof UserSchema>;
 
@@ -66,29 +66,29 @@ export const PasswordSchema = z
   .object({
     oldPassword: z
       .string()
-      .min(6, "Old password must be at least 6 characters"),
+      .min(6, i18n.t("old_password_is_not_valid")),
     newPassword: z
       .string()
-      .min(6, "New password must be at least 6 characters"),
+      .min(6, i18n.t("password_must_be_atleast_6_characters")),
     confirmPassword: z
       .string()
-      .min(6, "Confirm password must be at least 6 characters"),
+      .min(6, i18n.t("password_must_be_atleast_6_characters")),
   })
   .refine((a) => a.newPassword === a.confirmPassword, {
-    message: "Passwords do not match",
+    message: i18n.t("passwords_do_not_match"),
     path: ["confirmPassword"],
   })
   .refine((data) => data.oldPassword !== data.newPassword, {
-    message: "New password must be different from old password",
+    message: i18n.t("new_password_cannot_be_same_as_old_password"),
     path: ["newPassword"],
   });
 export type password = z.infer<typeof PasswordSchema>;
 
 export const updateFileSchema = z.object({
   // id: z.string().optional(),
-  name: z.string().min(1, "File name is required"),
-  category_id: z.string().min(1, "Category is required"),
-  department_ids: z.array(z.string()).min(1, "Select at least one department"),
+  name: z.string().min(1, i18n.t('file_name_is_required')),
+  category_id: z.string().min(1, i18n.t('please-choose_category')),
+  department_ids: z.array(z.string()).min(1, i18n.t("select_atleast_one_department")),
   duedate: z.string().optional(),
   sender: z.string().optional(),
   receiver: z.string().optional(),

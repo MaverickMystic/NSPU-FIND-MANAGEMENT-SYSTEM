@@ -4,12 +4,13 @@ import { IoClose } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { PiFile } from "react-icons/pi";
-
+import { useTranslation } from "react-i18next";
 type NotiBarProps = {
   onClose: () => void;
 };
 
 const NotiBar = ({ onClose }: NotiBarProps) => {
+  const { t } = useTranslation();
   const { data: history, isLoading, error } = useNotiHistory();
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -39,7 +40,7 @@ const NotiBar = ({ onClose }: NotiBarProps) => {
     >
       {/* Header */}
       <div className="flex justify-between items-center px-5 py-4 border-b bg-text">
-        <h2 className="text-lg font-semibold text-gray-800">Notifications</h2>
+        <h2 className="text-lg font-semibold text-gray-800">{t("notifications")}</h2>
         <IoClose
           onClick={handleClose}
           className="text-2xl cursor-pointer text-gray-600 hover:text-gray-800"
@@ -48,14 +49,14 @@ const NotiBar = ({ onClose }: NotiBarProps) => {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto space-y-1">
-        {isLoading && <p className="text-gray-500 text-center">Loading...</p>}
+        {isLoading && <p className="text-gray-500 text-center">{t("please_wait")}</p>}
         {error && (
           <p className="text-red-500 text-center">
             Error loading notifications
           </p>
         )}
         {!isLoading && !error && history?.length === 0 && (
-          <p className="text-gray-500 text-center">No notifications yet</p>
+          <p className="text-gray-500 text-center">{t("no_notifications_found")}</p>
         )}
         {history
           ?.slice() // create a copy

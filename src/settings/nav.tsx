@@ -1,17 +1,17 @@
 import { useUser } from '../hooks/useUser'
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-
+import { useTranslation } from 'react-i18next'
 const NavBar = () => {
-
+     const { t } = useTranslation();
     const [activeTab,setActiveTab] = useState("Profile")
     const {data,isLoading} = useUser()
 
     const alltabs = [
-              { label: "Profile" ,path: "/setting"},
-              { label: "Manage Category" ,path: "manageCategory"},
-              { label: "Manage Department" ,path: "manageDepartment"},
-              { label: "Manage User" ,path: "manageUser"},
+              { label: t("profile") ,path: "/setting"},
+              { label: t("manage_categories") ,path: "manageCategory"},
+              { label: t("manage_departments") ,path: "manageDepartment"},
+              { label: t("manage_users") ,path: "manageUser"},
             ]
     if (isLoading) return null;
 
@@ -19,7 +19,7 @@ const NavBar = () => {
 
   return (
     <div className='mb-5'>
-        <h1 className='m-5 font-extrablod text-3xl'>Settings</h1>
+        <h1 className='m-5 ms-0 font-extrabold text-3xl'>{t("settings")}</h1>
         <div className='flex flex-row justify-start items-start mt-5 w-full'>
             {
                 tabs?.map((tab)=> (
