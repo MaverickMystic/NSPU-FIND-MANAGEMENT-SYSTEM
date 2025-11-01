@@ -48,7 +48,7 @@ const SideBar = () => {
   };
 
   const navLinks = [
-    { icon: HiOutlineOfficeBuilding as IconType, label: t("dashboard"), path: "/department" },
+    { icon: HiOutlineOfficeBuilding as IconType, label: t("dashboard"), path: "/dashboard" },
     { icon: LuFolderClosed as IconType, label: t("files"), path: "/" },
     { icon: CiInboxIn as IconType, label:t("inbox"), path: "/inbox" },
     { icon: CiInboxOut as IconType, label: t("outbox"), path: "/outbox" },
@@ -137,7 +137,7 @@ const SideBar = () => {
   return (
     <div
       ref={sidebarRef}
-      className="hidden lgapp:flex bg-blue-500 h-full flex-col items-start p-4 border-r border-blue-700"
+      className="hidden lgapp:flex bg-blue-600 h-full flex-col items-start p-4 border-r border-blue-700"
       style={{ width: `${width}px`, minWidth: `${MIN_WIDTH}px`, maxWidth: `${MAX_WIDTH}px` }}
     >
       {/* resizer - placed on the right edge of sidebar */}

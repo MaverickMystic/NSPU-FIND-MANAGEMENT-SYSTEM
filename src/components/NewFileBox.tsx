@@ -13,6 +13,7 @@ import { useDepartment } from "../hooks/useDepartment";
 import CustomAlert from "./CustomAlert";
 import { useAllUser } from "../hooks/useAllUser";
 import { useTranslation } from "react-i18next";
+import NSPU from "../../public/nspu.png";
 type FileRow = {
   id: string;
   name: string;
@@ -233,7 +234,7 @@ const NewFileBox = () => {
       >
         {/* blue header to match sidebar */}
         <div className="flex items-center justify-between px-6 py-4 bg-blue-600">
-          <h3 className="text-lg font-semibold text-white">{t("upload_file")}</h3>
+         <div className="w-8"> <img src={NSPU} className="w-full"/></div>
           <div className="flex items-center gap-3">
             <select
               {...register("inboxoroutbox")}
@@ -347,8 +348,21 @@ const NewFileBox = () => {
 
           <div className="grid grid-cols-2 gap-4 items-center ">
             <div>
-              <label className="text-sm font-medium text-slate-700">{t("sender")+t("optional")}</label>
-              <input {...register("sender")} type="text" className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm" />
+              <label className="text-sm font-medium text-slate-700">{t("sender")}</label>
+                   <select
+                {...register("sender")}
+                className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
+              >
+                <option value="">Choose Sender</option>
+                <option value="Dast">Dast</option>
+                <option value="Ministry">Ministry</option>
+                <option value="TUCU">TU/CU</option>
+                <option value="general">General</option>
+                <option value="local">Local</option>
+              </select>
+              
+              
+       
               {errors.sender && <div className="text-xs text-red-600 mt-1">{errors.sender.message as string}</div>}
             </div>
               
@@ -360,7 +374,7 @@ const NewFileBox = () => {
           </div>
 
           <div className="flex justify-end gap-4 pt-3">
-            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded border bg-white text-blue-700 text-sm">
+            <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded border bg-white text-blue-700 hover:bg-gray-200 text-sm">
               {t("cancel")}
             </button>
             <button type="submit" disabled={isUploading} className="px-5 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 text-sm disabled:opacity-60">

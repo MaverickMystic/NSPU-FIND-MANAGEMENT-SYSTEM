@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import SideBar from "../components/SideBar";
 import Nav from "../components/Nav";
 import { useTranslation } from "react-i18next";
@@ -265,9 +265,7 @@ clearInterval(newfileInterval);
     }
   }, [id]);
 
-
-     
-
+ const location=useLocation();
   return (
     <div id="root" className="flex h-screen w-full overflow-hidden">
       {/* Sidebar */}
@@ -275,7 +273,7 @@ clearInterval(newfileInterval);
 
       {/* Main Content */}
       <div className="flex-1 bg-white overflow-auto no-scrollbar p-4">
-        <Nav />
+        {location.pathname!=="/dashboard" && <Nav/>}
         <Outlet />
       </div>
     </div>

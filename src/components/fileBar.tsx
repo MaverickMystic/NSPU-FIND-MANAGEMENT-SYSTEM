@@ -131,8 +131,7 @@ const FileBar = ({
     })
     .filter((f) => !searchTerm || f.name.toLowerCase().includes(searchTerm))
     .filter((f) => !date || f.duedate?.split("T")[0] === date)
-    .filter((f) => !isImportant || f.important)
-    .filter((f) => (isHidden ? f.visible === false : f.visible === true));
+    .filter((f) => !isImportant || f.important);
 
   const handleDownload = async (path: string) => {
     const { data, error } = await supabase.storage

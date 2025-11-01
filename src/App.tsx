@@ -5,7 +5,6 @@ import {
 
 // Layouts & Components
 import Main from "./layout/main";
-import File from "./pages/Dashboard";
 import Inbox from "./pages/Inbox";
 import OutBox from "./pages/Outbox";
 import Tags from "./pages/Tags";
@@ -23,6 +22,13 @@ import ProtectRoute from "./utils/ProtectRoute";
 import Detail from "./pages/detail";
 import School from "./pages/School";
 import ResetPassword from "./pages/ResetPassword";
+import Dashboard from "./pages/Dashboard/Dashboard";
+import Dast from "./pages/Dashboard/Dast";
+import Ministry from "./pages/Dashboard/Ministry";
+import TUCU from "./pages/Dashboard/TUCU";
+import General from "./pages/Dashboard/General";
+import Local from "./pages/Dashboard/Local";
+import DashboardLayout from "./pages/Dashboard/DashboardLayout";
 
 const router = createHashRouter([
   {
@@ -68,9 +74,16 @@ const router = createHashRouter([
       { path: "outbox", element: <OutBox /> },
       { path: "school", element: <School /> },
       { path: "tags", element: <Tags /> },
-      { path: "department", element: <File /> },
-      { path: "hidden", element: <HiddenFile /> },
-      { path: "detail/:id", element: <Detail /> },
+      { path: "dashboard", element: <DashboardLayout />,children:[
+        {index:true , element:<Dashboard/>},
+        {path: "dast", element: <Dast/> },
+        {path:"ministry", element:<Ministry/>},
+        {path:"tucu",element:<TUCU/>},
+        {path:"general",element:<General/>},
+        {path: "local", element: <Local/> }]
+    },
+     { path: "hidden", element: <HiddenFile /> },
+        { path: "detail/:id", element: <Detail /> },
     ],
   },
 ]);

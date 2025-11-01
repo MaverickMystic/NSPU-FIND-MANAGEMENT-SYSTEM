@@ -3,18 +3,23 @@ import { LuLamp } from "react-icons/lu"
 
 type BoxContextProps = {
   isOpen: boolean,
-  setOpen : React.Dispatch<React.SetStateAction<boolean>>
+  setOpen : React.Dispatch<React.SetStateAction<boolean>>,
+  selectedDate:Date,
+  setDate:React.Dispatch<React.SetStateAction<Date>>
 }
 
 export const BoxContext = createContext<BoxContextProps>({
   isOpen: false,
-  setOpen: () => {}
+  setOpen: () => {},
+  selectedDate:new Date(),
+setDate:()=>{}
 })
 
 export function BoxContextProvider({children}: {children: React.ReactNode}){
-  const [isOpen,setOpen] = useState(false)
+  const [isOpen,setOpen] = useState(false);
+  const [selectedDate,setDate]=useState(new Date());
   return(
-    <BoxContext.Provider value={{isOpen, setOpen}}>
+    <BoxContext.Provider value={{isOpen, setOpen,selectedDate,setDate}}>
     {children}
   </BoxContext.Provider>
   )

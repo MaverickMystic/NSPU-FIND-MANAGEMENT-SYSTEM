@@ -5,6 +5,7 @@ const fetchAllFile = async (searchText = "", searchDate = "", page = 1, limit = 
   let query = supabase
     .from("files")
     .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
     .range((page - 1) * limit, page * limit - 1);
 
   if (searchText) {
