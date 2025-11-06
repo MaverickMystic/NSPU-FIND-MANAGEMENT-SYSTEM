@@ -6,9 +6,10 @@ import { useTranslation } from "react-i18next";
 type CategoryBarProps = {
   inbo?: string;
   outbo?: string;
+  sender?:string;
 };
 
-const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo }) => {
+const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo,sender }) => {
   const { t } = useTranslation();
   const [filter, setFilter] = useState<string>("all");
   const { data, error, isLoading } = useCategory();
@@ -75,8 +76,9 @@ const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo }) => {
         filter={filter}
         inbox={inbo}
         outbox={outbo}
-        department={Userdata?.department_id}
         category={Userdata?.category_id}
+       department={Userdata?.role === "admin" ? undefined : Userdata?.department_id}
+        sender={sender}
       />
     </div>
   );

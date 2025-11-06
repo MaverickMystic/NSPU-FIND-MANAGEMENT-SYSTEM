@@ -56,7 +56,7 @@ export default function Dashboard() {
    
         <div className="grid md:grid-cols-2 gap-4">
           {/* Left side: file cards */}
-          <div className="flex flex-col gap-2 bg-white rounded-md shadow-sm p-2">
+          <div className="flex flex-col gap-2 bg-white rounded-md shadow-sm p-2 max-h-[360px] overflow-y-auto">
             {isLoading ? (
               <p>Loading...</p>
             ) : dueFiles.length > 0 ? (

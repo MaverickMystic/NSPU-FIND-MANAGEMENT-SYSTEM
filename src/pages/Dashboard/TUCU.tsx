@@ -1,9 +1,27 @@
-import React from 'react'
+import React from "react";
+import { BiArrowBack } from "react-icons/bi";
+import { useNavigate } from "react-router-dom";
+import CategoryBar from "../../components/categoryBar";
 
 function TUCU() {
+  const navigate = useNavigate();
+
   return (
-    <div>TUCU</div>
-  )
+    <div className="p-4">
+      {/* HEADER */}
+      <div className="flex items-center gap-2 mb-4">
+        <BiArrowBack
+          onClick={() => navigate(-1)}
+          className="cursor-pointer text-xl font-semibold"
+        />
+        <h1 className="font-semibold text-lg">TUCU</h1>
+      </div>
+
+      {/* CATEGORY BAR */}
+
+      <CategoryBar  sender="TUCU" />
+    </div>
+  );
 }
 
-export default TUCU
+export default TUCU;

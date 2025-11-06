@@ -46,6 +46,7 @@ type filterProps = {
   category?: string;
   inbox?: string;
   outbox?: string;
+  sender?: string;
 };
 
 const FileBar = ({
@@ -56,23 +57,33 @@ const FileBar = ({
   category,
   inbox,
   outbox,
+  sender,
 }: filterProps) => {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const [limit] = useState(10);
+  const limit = 10;
   const { search } = useSearch();
   const { data: user } = useUser();
   const searchTerm = search.name.toLowerCase();
   const [date, setDate] = useState("");
   const [done, setDone] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [noti, setNoti] = useState(false);
-  const [message, Setmessage] = useState("");
+  const [message, setMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
 
-  const { data: AllFiles, isLoading, error, refetch } = useFile(searchTerm, date, page, limit);
-  let filteredFiles = [];
+  // Build filters object for useFile hook
+  const filters = {
+    keyword: filter?.toLowerCase() || undefined,
+    isImportant,
+    department,
+    category,
+    inbox,
+    outbox,
+    sender,
+    searchTerm: searchTerm || undefined,
+    date: date || undefined,
+  };
+
+  const { data: AllFiles, isLoading, error, refetch } = useFile(filters, page, limit);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -103,7 +114,7 @@ const FileBar = ({
   if (isLoading) {
     return (
       <div>
-        {[...Array(4)]?.map((_, i) => (
+        {[...Array(4)].map((_, i) => (
           <SkeletonItem key={i} />
         ))}
       </div>
@@ -112,65 +123,40 @@ const FileBar = ({
 
   if (error) return <p className="text-red-500">Failed to load files</p>;
 
-  const keyword = filter?.toLowerCase();
   if (!user?.department_id) {
     return <p className="text-center text-gray-500 mt-10">No files available</p>;
   }
 
-  filteredFiles = AllFiles?.data?.filter((f) => {
-    if (department && !f.department_ids?.includes(department)) return false;
-    if (inbox === "inbox" && f.inboxoroutbox !== "inbox") return false;
-    if (outbox === "outbox" && f.inboxoroutbox !== "outbox") return false;
-    if (category && !f.department_ids?.includes(category)) return false;
-    return true;
-  })
-    .filter((f) => {
-      if (!keyword || keyword === "all") return true;
-      if (keyword === "school") return f.inboxoroutbox === "school";
-      return f.department_ids?.includes(keyword) || f.category_id === keyword;
-    })
-    .filter((f) => !searchTerm || f.name.toLowerCase().includes(searchTerm))
-    .filter((f) => !date || f.duedate?.split("T")[0] === date)
-    .filter((f) => !isImportant || f.important);
-
   const handleDownload = async (path: string) => {
-    const { data, error } = await supabase.storage
-      .from("userfile")
-      .createSignedUrl(path, 120);
+    const { data, error } = await supabase.storage.from("userfile").createSignedUrl(path, 120);
     if (error) {
       console.error("Download error:", error);
       alert("Failed to get file URL: " + error.message);
       return;
     }
-
     if (data?.signedUrl) {
       window.open(data.signedUrl, "_blank");
     }
   };
 
   const handleDelete = async (id: string, path: string) => {
-    const { error: bucketError } = await supabase.storage
-      .from("userfile")
-      .remove([path]);
+    const { error: bucketError } = await supabase.storage.from("userfile").remove([path]);
     if (bucketError) {
-      Setmessage("Something went wrong on file deleting");
+      setMessage("Something went wrong on file deleting");
       setShowAlert(true);
       console.error(bucketError);
       return;
     }
 
-    const { error: fileError } = await supabase
-      .from("files")
-      .delete()
-      .eq("id", id);
+    const { error: fileError } = await supabase.from("files").delete().eq("id", id);
     if (fileError) {
-      Setmessage("Something went wrong on file deleting");
+      setMessage("Something went wrong on file deleting");
       setShowAlert(true);
       console.error(fileError);
       return;
     }
 
-    Setmessage("File deleted successfully");
+    setMessage("File deleted successfully");
     setShowAlert(true);
     refetch();
   };
@@ -183,16 +169,15 @@ const FileBar = ({
         .eq("id", id)
         .select();
       if (importantError) {
-        Setmessage("Error updating");
+        setMessage("Error updating");
         setShowAlert(true);
         return;
       }
-    } catch (error) {
-      Setmessage("Something went wrong");
+      refetch();
+    } catch {
+      setMessage("Something went wrong");
       setShowAlert(true);
-      return;
     }
-    refetch();
   };
 
   const handleStatus = async (id: string, curr: boolean) => {
@@ -203,33 +188,29 @@ const FileBar = ({
         .update({ status: !curr })
         .eq("id", id);
       if (statusError) {
-        Setmessage("Error updating");
+        setMessage("Error updating");
         setShowAlert(true);
         return;
       }
       refetch();
-    } catch (error) {
-      Setmessage("Something went wrong on file deleting");
+    } catch {
+      setMessage("Something went wrong");
       setShowAlert(true);
-      return;
     }
     setDone(false);
   };
 
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDate(e.target.value);
-    setPage(1); // Reset to first page when date changes
-  };
-
-  const handleNoti = async (id: any, userId: any) => {
-    console.log(id, userId, noti);
+    setPage(1);
   };
 
   const totalPages = AllFiles?.totalPages || 1;
+  const files = AllFiles?.data || [];
 
   return (
     <div>
-      {/* Search bar */}
+      {/* Search by date */}
       <div className="flex flex-row justify-end gap-2 mb-2 items-center">
         <h1 className="font-semibold text-sm flex items-center text-gray-700">
           {t("search_by_date")} -
@@ -238,15 +219,16 @@ const FileBar = ({
           onChange={handleDateChange}
           type="date"
           className="bg-gray-100 text-gray-700 rounded-md p-1 border border-gray-200"
+          value={date}
         />
       </div>
 
       {/* File list */}
       <div ref={containerRef} className="mt-2">
-        {filteredFiles?.length === 0 ? (
+        {files.length === 0 ? (
           <h1 className="text-gray-600 text-center mt-10">No results found</h1>
         ) : (
-          filteredFiles?.map((n: fileBarProps) => (
+          files.map((n: fileBarProps) => (
             <Link key={n.id} to={`/detail/${n.id}`}>
               <div className="file-item group relative flex flex-row justify-between items-center m-2 p-2 rounded-md border border-gray-200 hover:bg-gray-50 transition min-h-[52px]">
                 {/* Left: file icon + name */}
@@ -265,14 +247,14 @@ const FileBar = ({
                   />
                 </div>
 
-                {/* Right: actions (overlayed to avoid layout shift) */}
+                {/* Right: due date */}
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-gray-500 transition-opacity duration-150 opacity-100 group-hover:opacity-0">
                     Due: {n.duedate ? n.duedate.split("T")[0] : "None"}
                   </span>
                 </div>
 
-                {/* Hover actions (absolute, overlay) */}
+                {/* Hover actions */}
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none group-hover:pointer-events-auto">
                   <button
                     onClick={(e) => {
@@ -294,11 +276,7 @@ const FileBar = ({
                       n.status ? "bg-green-600 hover:bg-green-700" : "bg-red-400 text-gray-700 hover:bg-gray-300"
                     }`}
                   >
-                    {n.status ? (
-                      <MdCheckCircle className="text-sm" />
-                    ) : (
-                      <MdCancel className="text-sm" />
-                    )}
+                    {n.status ? <MdCheckCircle className="text-sm" /> : <MdCancel className="text-sm" />}
                   </button>
                   <button
                     onClick={(e) => {
@@ -340,12 +318,13 @@ const FileBar = ({
         </div>
       </div>
 
+      {/* Alert */}
       {showAlert && (
         <CustomAlert
           message={message}
           onClose={() => {
             setShowAlert(false);
-            Setmessage("");
+            setMessage("");
           }}
         />
       )}

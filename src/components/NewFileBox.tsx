@@ -357,8 +357,8 @@ const NewFileBox = () => {
                 <option value="Dast">Dast</option>
                 <option value="Ministry">Ministry</option>
                 <option value="TUCU">TU/CU</option>
-                <option value="general">General</option>
-                <option value="local">Local</option>
+                <option value="General">General</option>
+                <option value="Local">Local</option>
               </select>
               
               

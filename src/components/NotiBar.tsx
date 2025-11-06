@@ -14,6 +14,22 @@ const NotiBar = ({ onClose }: NotiBarProps) => {
   const { data: history, isLoading, error } = useNotiHistory();
   const panelRef = useRef<HTMLDivElement>(null);
   const [selectedNoti, setSelectednoti] = useState("Today");
+
+    const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay());
+  startOfWeek.setHours(0,0,0);
+  let filteredNotifications;
+   if(history){
+  filteredNotifications= history.filter((n) => {
+    const created = new Date(n.sent_at);
+    if (selectedNoti === "Today") return created >= startOfToday;
+    if (selectedNoti === "This Week") return created >= startOfWeek;
+    return true;
+  });
+   }
+ 
   useEffect(() => {
     // Slide in on mount
     gsap.fromTo(
@@ -93,7 +109,7 @@ const NotiBar = ({ onClose }: NotiBarProps) => {
               {t("no_notifications_found")}
             </p>
           )}
-          {history
+          {filteredNotifications
             ?.slice() // create a copy
             .sort((a, b) => b.sent_at.localeCompare(a.sent_at)) // newest first
             ?.map((item) => (
