@@ -1,11 +1,11 @@
 import React from "react";
 import { BiArrowBack } from "react-icons/bi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import CategoryBar from "../../components/categoryBar";
 
 function General() {
   const navigate = useNavigate();
-
+  const {inout}=useParams();
   return (
     <div className="p-4">
       {/* HEADER */}
@@ -19,7 +19,9 @@ function General() {
 
       {/* CATEGORY BAR */}
       {/* Pass which box (inbox/outbox) you want — or leave empty */}
-      <CategoryBar  sender="General" />
+       {
+    inout==="inbox"?  <CategoryBar  sender="General" inbo="inbox"/>:<CategoryBar sender="General" outbo="outbox"/>
+  }
     </div>
   );
 }

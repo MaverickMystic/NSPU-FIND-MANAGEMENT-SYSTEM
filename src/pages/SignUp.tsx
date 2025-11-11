@@ -1,74 +1,70 @@
-import supabase from "../database/supabase_client";
-import React, { useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { FaGoogle, FaFacebookF } from "react-icons/fa";
+import React, { useEffect, useState } from "react";
+import { useForm, SubmitHandler } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
-import { SignUpForm, SignUpSchema } from "../schema/inputSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { SignUpForm, SignUpSchema } from "../schema/inputSchema";
+import supabase from "../database/supabase_client";
 import CustomAlert from "../components/CustomAlert";
-
-// type SignUpForm = {
-//   name: string;
-//   email: string;
-//   password: string;
-// };
+import dayBg from "../../public/nspurealbg.jpg";
+import nightBg from "../../public/nspubg.jpg";
 
 const SignUp = () => {
-  const [showAlert,setShowAlert]=useState(false);
-  const [message,Setmessage]=useState("");
-  const navigate=useNavigate();
+  const [showAlert, setShowAlert] = useState(false);
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState("");
+  const [backgroundImage, setBackgroundImage] = useState(dayBg);
+  const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isLoading },
+    formState: { errors, isSubmitting },
   } = useForm<SignUpForm>({ resolver: zodResolver(SignUpSchema) });
-  const [status, setStatus] = useState("");
 
-  const onSubmit: SubmitHandler<SignUpForm> = async (data: SignUpForm) => {
+  // 🕐 Background based on time (same as Login)
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 18) {
+      setBackgroundImage(dayBg);
+    } else {
+      setBackgroundImage(nightBg);
+    }
+  }, []);
+
+  // 🧩 Form Submission
+  const onSubmit: SubmitHandler<SignUpForm> = async (data) => {
     setStatus("Creating Account...");
 
     const { data: existingUserData, error: existingUserError } = await supabase
-  .from("users")
-  .select("id")
-  .eq("email", data.email)
-  .limit(1);
+      .from("users")
+      .select("id")
+      .eq("email", data.email)
+      .limit(1);
 
-if (existingUserError) {
-  Setmessage('Something went wrong');
-  setShowAlert(true);
- console.log(existingUserError.message as string);
-  return;
-}
+    if (existingUserError) {
+      setMessage("Something went wrong");
+      setShowAlert(true);
+      return;
+    }
 
-if (existingUserData && existingUserData.length > 0) {
-  Setmessage("Email is already registered");
-  setShowAlert(true);
-  return;
-}
-
+    if (existingUserData && existingUserData.length > 0) {
+      setMessage("Email is already registered");
+      setShowAlert(true);
+      return;
+    }
 
     try {
       const { data: authData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
         options: {
-          data: {
-            name: data.name,
-          },
+          data: { name: data.name },
         },
       });
 
-      if (error) {
-        Setmessage("Sign Up Failed");
+      if (error || !authData.user) {
+        setMessage("Sign Up Failed");
         setShowAlert(true);
-        setStatus("Something went wrong");
-        return;
-      }
-
-      if (!authData.user) {
-        Setmessage("User Creation Failed");
-        setShowAlert(true);
-       
         return;
       }
 
@@ -79,108 +75,108 @@ if (existingUserData && existingUserData.length > 0) {
       });
 
       if (insertError) {
-        Setmessage("Something went wrong");
+        setMessage("Something went wrong");
         setShowAlert(true);
-        console.log("Failed to save user profile: " + insertError.message as string);
         return;
       }
-      Setmessage("Signup successful!");
-        setShowAlert(true);
- 
+
+      setMessage("Signup successful!");
+      setShowAlert(true);
       setStatus("Account created");
-    } catch (error) {
-   Setmessage("Something went wrong");
-        setShowAlert(true);
-      console.log(error);
+    } catch (err) {
+      setMessage("Something went wrong");
+      setShowAlert(true);
     }
   };
+
   return (
-    <div className="bg-bg-color w-full h-screen ">
+    <div
+      className="w-full h-screen bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url(${backgroundImage})` }}
+    >
       <div className="flex justify-center items-center h-screen">
-        {/* comtainer */}
-        <div className="bg-card max-w-[700px] md:h-[600px] w-[95%] shadow-xl shadow-gray-400 flex flex-col justify-between">
-          {/* //intro */}
-          <div>
-            <h1 className="font-bold font-pixel text-xl m-2">
-              NSPU
-            </h1>
-          </div>
+        {/* Glass Box */}
+        <div className="backdrop-blur-md bg-white/30 hover:bg-white/40 border border-white/30 p-8 rounded-2xl shadow-2xl max-w-[700px] w-[90%] h-auto flex flex-col justify-between transition-all">
+          {/* Title */}
+          <h1 className="font-bold font-pixel text-2xl text-center tracking-wide text-black mb-4">
+            NSPU
+          </h1>
 
-          <div className="flex flex-col flex-1 ">
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              className="flex flex-1 flex-col h-full justify-between"
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col flex-1 justify-center px-6 md:px-16 gap-8"
+          >
+            <div className="flex flex-col">
+              <input
+                type="text"
+                placeholder="Username"
+                {...register("name")}
+                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-2 transition-all"
+              />
+              {errors.name && (
+                <span className="text-sm text-red-700 mt-1">
+                  {errors.name.message as string}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col">
+              <input
+                type="text"
+                placeholder="Email"
+                {...register("email")}
+                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-2 transition-all"
+              />
+              {errors.email && (
+                <span className="text-sm text-red-700 mt-1">
+                  {errors.email.message as string}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-col">
+              <input
+                type="password"
+                placeholder="Password"
+                {...register("password")}
+                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-2 transition-all"
+              />
+              {errors.password && (
+                <span className="text-sm text-red-700 mt-1">
+                  {errors.password.message as string}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="mt-4 bg-black text-white hover:bg-blue-600 hover:scale-[1.02] transition-all font-semibold rounded-full py-3"
             >
-              {/* container */}
-              <div className="flex flex-col mt-28 m-3 p-3 mx-24">
-                <input
-                  placeholder="UserName"
-                  type="text"
-                  {...register("name")}
-                  className="border-b-2 placeholder:text-black text-right placeholder:text-left bg-transparent focus:outline-none border-b-black"
-                />
-                {errors.name && (
-                  <span className="text-sm text-red-950">
-                    {errors.name.message as string}
-                  </span>
-                )}
-                <input
-                  placeholder="Email"
-                  type="text"
-                  {...register("email")}
-                  className="border-b-2 mt-16 placeholder:text-black text-right placeholder:text-left bg-transparent focus:outline-none border-b-black"
-                />
-                {errors.email && (
-                  <span className="text-sm text-red-950">
-                    {errors.email.message as string}
-                  </span>
-                )}
-                <input
-                  placeholder="Password"
-                  type="password"
-                  {...register("password")}
-                  className="border-b-2 mt-16 placeholder:text-black text-right placeholder:text-left bg-transparent focus:outline-none border-b-black"
-                />
-                {errors.password && (
-                  <span className="text-sm text-red-950">
-                    {errors.password.message as string}
-                  </span>
-                )}
-                {/* {status && <p className="font-light text-white text-sm -mt-14">{status}</p>} */}
-              </div>
+              {isSubmitting ? "Creating..." : "SIGN UP"}
+            </button>
+          </form>
 
-              {/* footer */}
-              <div className="flex flex-row justify-between mt-auto">
-                <div className="ms-3 mt-7">
-                  <p className="flex flex-row gap-2">
-                    Already have an account?{" "}
-                    <Link to={"/login"}>
-                      <span className="font-bold">LOG IN</span>
-                    </Link>
-                  </p>
-                </div>
-                <div>
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="bg-text p-5 px-10 hover:bg-bg-button font-bold hover:text-black text-white"
-                  >
-                    SIGN UP
-                  </button>
-                </div>
-              </div>
-              {
-                showAlert && 
-                <CustomAlert  message={message} onClose={
-                  ()=>{
-                    setShowAlert(false);
-                    Setmessage('');
-                    navigate('/login');
-                  }
-                }/>
-              }
-            </form>
+          {/* Footer */}
+          <div className="text-center text-black mt-4">
+            Already have an account?{" "}
+            <Link to="/login" className="font-bold underline hover:text-blue-600">
+              LOG IN
+            </Link>
           </div>
+
+          {/* Custom Alert */}
+          {showAlert && (
+            <CustomAlert
+              message={message}
+              onClose={() => {
+                setShowAlert(false);
+                setMessage("");
+                navigate("/login");
+              }}
+            />
+          )}
         </div>
       </div>
     </div>

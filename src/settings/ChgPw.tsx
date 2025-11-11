@@ -1,26 +1,25 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { profile, UserSchema } from "../schema/inputSchema";
-import Avatar from "./Avatar";
 import { useUser } from "../hooks/useUser";
-import { useEffect, useState } from "react";
 import { useDepartment } from "../hooks/useDepartment";
 import supabase from "../database/supabase_client";
 import ManagePassword from "./ManagePassword";
 import profileImg from "../images/user.png";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import CustomAlert from "../components/CustomAlert";
-import {useTranslation} from 'react-i18next';
-const Profile = () => {
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
-   const { t } = useTranslation();
-  const { data: UserData, error: UserError, refetch } = useUser();
-  const { data: Ddata, error: Derror } = useDepartment();
-  const [avatar, setavatar] = useState<string>(
-    UserData?.avatar_url ? UserData?.avatar_url : profileImg
+const Profile = () => {
+  const { t } = useTranslation();
+  const { data: UserData, refetch } = useUser();
+  const { data: Ddata } = useDepartment();
+  const [avatar, setAvatar] = useState<string>(
+    UserData?.avatar_url || profileImg
   );
   const [selectFile, setSelectFile] = useState<File | null>(null);
-  const [message, Setmessage] = useState("");
+  const [message, setMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
 
@@ -29,7 +28,7 @@ const Profile = () => {
     handleSubmit,
     watch,
     reset,
-    formState: { errors, isLoading },
+    formState: { errors },
   } = useForm<profile>({
     resolver: zodResolver(UserSchema),
     defaultValues: {
@@ -40,37 +39,8 @@ const Profile = () => {
     },
   });
 
-  const department = Ddata?.find((d) => {
-    return d.id === UserData?.department_id;
-  });
+  const department = Ddata?.find((d) => d.id === UserData?.department_id);
   const departmentName = department?.name || "";
-
-  const onSubmit: SubmitHandler<profile> = async (data) => {
-    try {
-      const { error } = await supabase
-        .from("users")
-        .update({
-          name: data.name,
-          email: data.email,
-          phone: data.phone,
-          university: data.university,
-        })
-        .eq("id", UserData.id);
-      if (error) {
-        Setmessage("Error updating info");
-        setShowAlert(true);
-        console.log(error);
-        return;
-      }
-    } catch (error) {
-      Setmessage("Something went Wrong");
-      setShowAlert(true);
-      return;
-    }
-    Setmessage("Update Success");
-    setShowAlert(true);
-    refetch();
-  };
 
   useEffect(() => {
     if (UserData) {
@@ -85,7 +55,7 @@ const Profile = () => {
 
   useEffect(() => {
     if (UserData?.avatar_url) {
-      setavatar(UserData.avatar_url);
+      setAvatar(UserData.avatar_url);
     }
   }, [UserData]);
 
@@ -98,22 +68,21 @@ const Profile = () => {
 
   const imageOnChangeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return; // no file selected, exit early
+    if (!file) return;
 
     const reader = new FileReader();
     reader.onload = () => {
       setSelectFile(file);
       if (reader.readyState === 2) {
-        setavatar(reader.result as string);
+        setAvatar(reader.result as string);
       }
     };
-
     reader.readAsDataURL(file);
   };
 
   const ImageUpload = async () => {
-    if (!selectFile || !UserData.id) {
-      Setmessage("please select an image");
+    if (!selectFile || !UserData?.id) {
+      setMessage("Please select an image");
       setShowAlert(true);
       return;
     }
@@ -123,231 +92,180 @@ const Profile = () => {
       const fileExt = selectFile.name.split(".").pop();
       const filePath = `${userId}/${Date.now()}.${fileExt}`;
 
-      const { data: PfData, error: PFerror } = await supabase
+      // delete old avatar if exists
+      const { data: PfData } = await supabase
         .from("users")
         .select("avatar_url")
-        .eq("id", UserData.id)
+        .eq("id", userId)
         .single();
 
-      if (PfData.avatar_url) {
-        const oldFPath = PfData.avatar_url;
-        const oldFilePath = `${userId}/${oldFPath.split("/").pop()}`;
-        console.log("Old Pic", oldFilePath);
-        if (oldFilePath) {
-          const {error: oldError,data } = await supabase.storage
-            .from("avatar")
-            .remove([oldFilePath]);
-            if(data){
-              console.log('hii',data);
-            }
-          if (oldError) {
-            console.warn("Failed to delete old avatar:", oldError);
-          }
-        }
+      if (PfData?.avatar_url) {
+        const oldFilePath = `${userId}/${PfData.avatar_url.split("/").pop()}`;
+        await supabase.storage.from("avatar").remove([oldFilePath]);
       }
 
-      const { error: UploadError } = await supabase.storage
+      // upload new file
+      const { error: uploadError } = await supabase.storage
         .from("avatar")
         .upload(filePath, selectFile, { upsert: true });
-      if (UploadError) {
-        throw UploadError;
-      }
+
+      if (uploadError) throw uploadError;
 
       const { data: url } = supabase.storage
         .from("avatar")
         .getPublicUrl(filePath);
-      // if(urlError){
-      //   throw urlError
-      // }
-      if (!url) {
-        throw new Error("Failed to get public Url");
-      }
 
-      setavatar(url.publicUrl);
-
-      const { error: UpdateError } = await supabase
+      setAvatar(url.publicUrl);
+      await supabase
         .from("users")
         .update({ avatar_url: url.publicUrl })
         .eq("id", userId);
-      if (UpdateError) {
-        alert("Failed uploading avatar");
-      }
-      Setmessage("Avatar Uploaded Successfully");
+
+      setMessage("Avatar uploaded successfully");
       setShowAlert(true);
       refetch();
-    } catch (error) {
-      console.error("Error uploading avatar:", error);
-      Setmessage("Failed to Upload Avatar");
+    } catch (err) {
+      console.error("Upload error:", err);
+      setMessage("Failed to upload avatar");
+      setShowAlert(true);
+    }
+  };
+
+  const onSubmit: SubmitHandler<profile> = async (data) => {
+    try {
+      const { error } = await supabase
+        .from("users")
+        .update({
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          university: data.university,
+        })
+        .eq("id", UserData.id);
+
+      if (error) throw error;
+
+      setMessage("Profile updated successfully");
+      setShowAlert(true);
+      refetch();
+    } catch (err) {
+      setMessage("Error updating info");
       setShowAlert(true);
     }
   };
 
   return (
-    <div className="">
-    
+    <div className="p-6 md:p-10 bg-gray-50 min-h-screen">
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="mt-5 flex flex-row gap-3 w-full h-screen ">
-          {/* pic */}
-          <div className="h-4/5 w-1/2 bg-white border-2 flex flex-col rounded-md items-center justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+          {/* Avatar Card */}
+          <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex flex-col items-center">
             <img
-              className="w-28 h-28 rounded-full overflow-hidden"
               src={avatar}
-              alt=""
+              alt="Profile"
+              className="w-32 h-32 rounded-full object-cover border-4 border-blue-500 shadow-md"
             />
-            <div className="flex flex-col gap-2 mt-3 items-center justify-center w-full">
+            <label className="mt-6 w-full text-center text-sm font-medium text-gray-700 bg-gray-100 py-2 px-3 rounded-lg cursor-pointer hover:bg-gray-200 border border-gray-300 transition">
+              {selectFile ? selectFile.name : t("select_image")}
               <input
-                className=" ms-32 p-2 rounded-md"
                 type="file"
                 accept="image/*"
                 onChange={imageOnChangeHandler}
+                className="hidden"
               />
-            
-              <button
-                onClick={ImageUpload}
-                className="bg-text p-2 rounded-sm text-black  bg-gray-400 hover:bg-gray-300 hover:text-black w-1/2"
-                type="button"
-              >
-               {t("upload")}
-              </button>
-            </div>
-            {showAlert && (
-              <CustomAlert
-                message={message}
-                onClose={() => {
-                  setShowAlert(false);
-                  Setmessage("");
-                }}
-              />
-            )}
+            </label>
+            <button
+              onClick={ImageUpload}
+              type="button"
+              disabled={!selectFile}
+              className={`w-full mt-4 p-2.5 rounded-lg text-white font-semibold transition ${
+                selectFile
+                  ? "bg-blue-600 hover:bg-blue-700 shadow-sm"
+                  : "bg-gray-400 cursor-not-allowed"
+              }`}
+            >
+              {t("upload")}
+            </button>
           </div>
 
-          {/* info */}
-          <div className="h-4/5 w-full flex flex-col gap-2 border-2">
-            {/* intro */}
-            <div className="bg-card rounded-md h-14 flex justify-center">
-              <p className="flex items-center">{t("manage_profile")}</p>
-            </div>
-
-            {/* info */}
-            <div className="bg-card w-full rounded-md h-full">
-              <div className="flex flex-row gap-10 w-full m-2 p-4">
-                <div className="flex flex-col w-full">
-                  <div className="flex flex-col mt-10">
-                    <label className="font-bold text-lg text-gray-700">
-                      {t("name")}
-                    </label>
-                    <input
-                      type="text"
-                      {...register("name")}
-                      className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-                    />
-                    {errors.name && (
-                      <span className="text-[13px]  text-red-800">
-                        {errors.name.message as string}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-col mt-16">
-                    <label className="font-bold text-lg text-gray-700">
-                      {t("role")}
-                    </label>
-                    <input
-                      type="text"
-                      value={UserData?.role}
-                      disabled
-                      className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-                    />
-                  </div>
-                  <div className="flex flex-col mt-16">
-                    <label className="font-bold text-lg text-gray-700">
-                     {t("department")}
-                    </label>
-                    <input
-                      type=""
-                      value={departmentName}
-                      disabled
-                      className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col w-full">
-                  <div className="flex flex-col mt-10">
-                    <label className="font-bold text-lg text-gray-700">
-                      {t("email")}
-                    </label>
-                    <input
-                      type="text"
-                      {...register("email")}
-                      disabled
-                      className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-                    />
-                    {errors.email && (
-                      <span className="text-[13px] text-red-800">
-                        {errors.email.message as string}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-col mt-16">
-                    <label className="font-bold text-lg text-gray-700">
-                      {t("phone")}
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="09-xxxxxxxx"
-                      {...register("phone")}
-                      className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-                    />
-                    {errors.phone && (
-                      <span className="text-[13px] text-red-800">
-                        {errors.phone.message as string}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex flex-col mt-16">
-                    <label className="font-bold text-lg text-gray-700">
-                      {t("university/ministry")}
-                    </label>
-                    <input
-                      type="text"
-                      {...register("university")}
-                      className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-                    />
-                    {errors.university && (
-                      <span className="text-[13px] text-red-800">
-                        {errors.university.message as string}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              {/* button */}
-              <div className="flex justify-end mt-6">
-                <button
-                  type="submit"
-                  disabled={isSame}
-                  className="bg-text p-3 rounded-sm text-black bg-gray-400 hover:bg-gray-300 hover:text-black m-4 w-1/2"
-                >
-                  {t("update")}
-                </button>
-              </div>
-            </div>
-            {showAlert && (
-              <CustomAlert
-                message={message}
-                onClose={() => {
-                  setShowAlert(false);
-                  Setmessage("");
-                }}
+          {/* Info Card */}
+          <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-100">
+            <h2 className="text-2xl font-bold text-gray-800 border-b pb-3 mb-6">
+              {t("manage_profile")}
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Input label={t("name")} {...register("name")} error={errors.name?.message} />
+              <Input label={t("email")} {...register("email")} disabled />
+              <Input label={t("role")} value={UserData?.role} disabled />
+              <Input label={t("phone")} {...register("phone")} error={errors.phone?.message} />
+              <Input label={t("department")} value={departmentName} disabled />
+              <Input
+                label={t("university/ministry")}
+                {...register("university")}
+                error={errors.university?.message}
               />
-            )}
+            </div>
+
+            <div className="flex justify-end mt-8 pt-4 border-t">
+              <button
+                type="submit"
+                disabled={isSame}
+                className={`w-full md:w-1/3 p-3 rounded-lg text-white font-semibold transition ${
+                  isSame
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700 shadow-sm"
+                }`}
+              >
+                {t("update")}
+              </button>
+            </div>
           </div>
         </div>
       </form>
 
-      <ManagePassword />
+      {/* Manage Password */}
+      <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-10">
+        <h2 className="text-2xl font-bold text-gray-800 border-b pb-3 mb-4">
+          {t("manage_password")}
+        </h2>
+        <ManagePassword />
+      </div>
+
+      {showAlert && (
+        <div className="fixed bottom-4 right-4 z-50">
+          <CustomAlert
+            message={message}
+            onClose={() => {
+              setShowAlert(false);
+              setMessage("");
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };
+
+// small input component for reuse
+const Input = ({
+  label,
+  error,
+  disabled,
+  ...rest
+}: any) => (
+  <div className="flex flex-col">
+    <label className="font-medium text-sm text-gray-700 mb-1">{label}</label>
+    <input
+      {...rest}
+      disabled={disabled}
+      className={`p-3 border rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500 ${
+        disabled
+          ? "bg-gray-100 text-gray-500 cursor-not-allowed border-gray-300"
+          : "bg-white text-gray-800 border-gray-300"
+      }`}
+    />
+    {error && <span className="text-xs text-red-600 mt-1">{error}</span>}
+  </div>
+);
 
 export default Profile;

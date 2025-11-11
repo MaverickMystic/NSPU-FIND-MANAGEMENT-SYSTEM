@@ -16,10 +16,10 @@
     "upload":"Upload",
     "update":"Update",
     "name":"Name",
-    "email":"Email",
-    "role":"Role",
+    "email":"Email(Cannot Edit)",
+    "role":"Role(Cannot Edit)",
     "phone":"Phone",
-    "department":"Department",
+    "department":"Department(Cannot Edit)",
     "university/ministry":"university/Ministry",
     "old_password":"Old Password",
     "new_password":"New Password",
@@ -91,6 +91,8 @@
     "notifications":"Notifications",
     "is_added_to_your_department":" is added to your department",
     "is_about_to_due_in_less_than_1_day":" is about to due in less than 1 day",
-    "lang":"En"
+    "lang":"En",
+    "manage_password":"Manage Password",
+    "select_image":"Select Image"
 
 }

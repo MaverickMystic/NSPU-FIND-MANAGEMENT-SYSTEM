@@ -3,7 +3,11 @@ import { CgProfile } from "react-icons/cg";
 import { LuFolderClosed } from "react-icons/lu";
 import { HiOutlineOfficeBuilding } from "react-icons/hi";
 import { TiTags } from "react-icons/ti";
-import { IoSettingsOutline, IoLogOutOutline } from "react-icons/io5";
+import {
+  IoSettingsOutline,
+  IoLogOutOutline,
+  IoPeopleOutline,
+} from "react-icons/io5";
 import { FaRegFileLines, FaSchool } from "react-icons/fa6";
 import { FiPlus } from "react-icons/fi";
 import { CiInboxIn, CiInboxOut } from "react-icons/ci";
@@ -24,7 +28,7 @@ const DEFAULT_WIDTH = 300;
 const SideBar = () => {
   const { isOpen, setOpen } = useBox();
   const { t } = useTranslation();
-  const { name, role, email } = useCurrentUser();
+  const { name, role, email, avatar_url } = useCurrentUser();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -35,7 +39,9 @@ const SideBar = () => {
   const [width, setWidth] = useState<number>(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      return saved ? Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Number(saved))) : DEFAULT_WIDTH;
+      return saved
+        ? Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Number(saved)))
+        : DEFAULT_WIDTH;
     } catch {
       return DEFAULT_WIDTH;
     }
@@ -48,18 +54,63 @@ const SideBar = () => {
   };
 
   const navLinks = [
-    { icon: HiOutlineOfficeBuilding as IconType, label: t("dashboard"), path: "/dashboard" },
+    {
+      icon: HiOutlineOfficeBuilding as IconType,
+      label: t("dashboard"),
+      path: "/dashboard",
+    },
     { icon: LuFolderClosed as IconType, label: t("files"), path: "/" },
-    { icon: CiInboxIn as IconType, label:t("inbox"), path: "/inbox" },
+    { icon: CiInboxIn as IconType, label: t("inbox"), path: "/inbox" },
     { icon: CiInboxOut as IconType, label: t("outbox"), path: "/outbox" },
-    { icon: FaSchool as IconType, label: t("school_announcements"), path: "/school" },
+    {
+      icon: FaSchool as IconType,
+      label: t("school_announcements"),
+      path: "/school",
+    },
     { icon: TiTags as IconType, label: t("important"), path: "/tags" },
-    { icon: IoSettingsOutline as IconType, label: t("settings"), path: "/setting" },
+    { icon: CgProfile as IconType, label: t("profile"), path: "/setting/" },
+    {
+      icon: TiTags as IconType,
+      label: t("categories"),
+      path: "/setting/manageCategory",
+    },
+    {
+      icon: HiOutlineOfficeBuilding as IconType,
+      label: t("departments"),
+      path: "/setting/manageDepartment",
+    },
+    {
+      icon: IoPeopleOutline as IconType,
+      label: t("users"),
+      path: "/setting/manageUser",
+    },
   ];
+  let filteredLinks;
+  if (role === "user") {
+    filteredLinks = navLinks.filter(
+      (link) =>
+        !(
+          role === "user" &&
+          (link.path === "/dashboard" ||
+            link.path === "/setting/manageCategory" ||
+            link.path === "/setting/manageDepartment" ||
+            link.path === "/setting/manageUser")
+        )
+    );
+  }
+  if (role == "admin") {
+    filteredLinks = navLinks.filter(
+      (link) =>
+        !(
+          link.path === "/inbox" ||
+          link.path === "/outbox" ||
+          link.path === "/" ||
+          link.path === "/school" ||
+          link.path === "/tags"
+        )
+    );
+  }
 
-  const filteredLinks = navLinks.filter((link) => !(role === "user" && link.label === "Dashboard"));
-
-  // Callback ref to store multiple refs safely
   const addToNavRefs = (el: HTMLDivElement | null) => {
     if (el && !navItemRefs.current.includes(el)) {
       navItemRefs.current.push(el);
@@ -80,7 +131,14 @@ const SideBar = () => {
       gsap.fromTo(
         navItemRefs.current,
         { x: -20, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.4, stagger: 0.08, delay: 0.3, ease: "power3.out" }
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.4,
+          stagger: 0.08,
+          delay: 0.3,
+          ease: "power3.out",
+        }
       );
     }
   }, []);
@@ -138,7 +196,11 @@ const SideBar = () => {
     <div
       ref={sidebarRef}
       className="hidden lgapp:flex bg-blue-600 h-full flex-col items-start p-4 border-r border-blue-700"
-      style={{ width: `${width}px`, minWidth: `${MIN_WIDTH}px`, maxWidth: `${MAX_WIDTH}px` }}
+      style={{
+        width: `${width}px`,
+        minWidth: `${MIN_WIDTH}px`,
+        maxWidth: `${MAX_WIDTH}px`,
+      }}
     >
       {/* resizer - placed on the right edge of sidebar */}
       <div
@@ -157,9 +219,11 @@ const SideBar = () => {
 
       {/* User Profile Section */}
       <div className="flex items-center gap-3 text-white mt-4 mb-8 w-full">
-        <CgProfile className="text-3xl text-white" />
+        <img src={avatar_url} alt="" className="w-12 h-12 rounded-full " />
         <div className="flex flex-col truncate">
-          <span className="text-lg font-semibold text-white truncate">{name || "User"}</span>
+          <span className="text-lg font-semibold text-white truncate">
+            {name || "User"}
+          </span>
           <span className="text-xs text-blue-100 truncate">{email || ""}</span>
         </div>
       </div>
@@ -190,7 +254,9 @@ const SideBar = () => {
                   ${isActive ? "bg-blue-700 text-white" : "text-white hover:bg-blue-500/20"}`}
                 ref={addToNavRefs}
               >
-                <Icon className={`text-xl ${isActive ? "text-white" : "text-blue-100"}`} />
+                <Icon
+                  className={`text-xl ${isActive ? "text-white" : "text-blue-100"}`}
+                />
                 <span className="font-medium truncate">{label}</span>
               </div>
             </Link>

@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { useDepartment } from "../hooks/useDepartment";
 import FileBar from "../components/fileBar";
 import { useTranslation } from "react-i18next";
+import { useParams } from "react-router-dom";
 
 const DepartmentBar: React.FC = () => {
   const { data, error, isLoading } = useDepartment();
   const [filter, setFilter] = useState<string>("all");
+  const {inout}=useParams();
   const { t } = useTranslation();
   if (isLoading)
     return <p className="text-slate-700 flex justify-center items-center">{t("please_wait")}</p>;
@@ -53,8 +55,10 @@ const DepartmentBar: React.FC = () => {
           <p className="text-sm text-slate-500 px-2">{t("no_departments_found")}</p>
         )}
       </div>
-
-      <FileBar filter={filter} />
+  {
+    inout=="inbox"? <FileBar filter={filter} outbox="outbox"/>:<FileBar filter={filter} inbox="inbox"/>
+  }
+     
     </div>
   );
 };

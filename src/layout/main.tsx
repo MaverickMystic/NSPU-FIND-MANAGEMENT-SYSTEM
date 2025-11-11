@@ -254,10 +254,10 @@ const Main = () => {
         }
       };
       newfilenoti();
-      const newfileInterval=setInterval(newfilenoti,1000*30);
+      const newfileInterval=setInterval(newfilenoti,1000*10);
      
       generalnoti();
-      const fetchInterval = setInterval(generalnoti, 1000 * 30);
+      const fetchInterval = setInterval(generalnoti, 1000 * 10);
       return () =>{
 clearInterval(fetchInterval);
 clearInterval(newfileInterval);
@@ -273,7 +273,7 @@ clearInterval(newfileInterval);
 
       {/* Main Content */}
       <div className="flex-1 bg-white overflow-auto no-scrollbar p-4">
-        {location.pathname!=="/dashboard" && <Nav/>}
+        {(location.pathname!=="/dashboard" && location.pathname!=="/setting/" && location.pathname !=="/setting/manageCategory" && location.pathname!=="/setting/manageDepartment" && location.pathname!=="/setting/manageUser") && <Nav/>}
         <Outlet />
       </div>
     </div>

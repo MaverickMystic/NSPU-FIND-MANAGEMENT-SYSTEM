@@ -1,44 +1,39 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { useForm, SubmitHandler } from "react-hook-form";
 import { password, PasswordSchema } from "../schema/inputSchema";
 import supabase from "../database/supabase_client";
 import { useUser } from "../hooks/useUser";
+import { useState } from "react";
 import CustomAlert from "../components/CustomAlert";
 import { useTranslation } from "react-i18next";
+
 const ManagePassword = () => {
   const { t } = useTranslation();
+  const { data: UserInfo } = useUser();
+  const [message, setMessage] = useState("");
+  const [showAlert, setShowAlert] = useState(false);
+
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isLoading },
+    formState: { errors, isSubmitting },
   } = useForm<password>({
     resolver: zodResolver(PasswordSchema),
-    defaultValues: {
-      oldPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    },
   });
-  const { data: UserInfo } = useUser();
-  const [message, Setmessage] = useState("");
-  const [showAlert, setShowAlert] = useState(false);
 
   const onSubmit: SubmitHandler<password> = async (data) => {
-    console.log(data);
-    const { oldPassword, newPassword } = data;
-    if (!UserInfo || !UserInfo.email) {
-      alert("User not logged in.");
-      return;
-    }
+    if (!UserInfo?.email) return;
 
-    const { error: LoginError } = await supabase.auth.signInWithPassword({
+    const { oldPassword, newPassword } = data;
+
+    const { error: loginError } = await supabase.auth.signInWithPassword({
       email: UserInfo.email,
       password: oldPassword,
     });
-    if (LoginError) {
-      Setmessage("Old Password is incorrect");
+
+    if (loginError) {
+      setMessage("Old password is incorrect");
       setShowAlert(true);
       return;
     }
@@ -46,88 +41,66 @@ const ManagePassword = () => {
     const { error: updateError } = await supabase.auth.updateUser({
       password: newPassword,
     });
+
     if (updateError) {
-      Setmessage("Error Updating the password");
-      setShowAlert(true);
+      setMessage("Error updating password. Try logging in again.");
     } else {
-      Setmessage("Password Updated successfully");
-      setShowAlert(true);
+      setMessage("Password updated successfully!");
     }
+
+    setShowAlert(true);
     reset();
   };
 
   return (
-    <div className="bg-white  w-full h-[400px] rounded-md  -mt-40 mb-10">
-      <form onSubmit={handleSubmit(onSubmit)} >
-        <div className="flex flex-col m-14">
-          <div className="flex flex-col mt-10">
-            <label className="font-bold text-lg text-gray-700">
-             {t("old_password")}
-            </label>
-            <input
-              type="password"
-              {...register("oldPassword")}
-              className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-            />
-            {errors.oldPassword && (
-              <span className="text-[13px]  text-red-800">
-                {errors.oldPassword.message as string}
-              </span>
-            )}
-          </div>
+    <div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 gap-6">
+          <PasswordInput label={t("old_password")} {...register("oldPassword")} error={errors.oldPassword?.message} />
+          <PasswordInput label={t("new_password")} {...register("newPassword")} error={errors.newPassword?.message} />
+          <PasswordInput label={t("confirm_password")} {...register("confirmPassword")} error={errors.confirmPassword?.message} />
+        </div>
 
-          <div className="flex flex-col mt-10">
-            <label className="font-bold text-lg text-gray-700">
-              {t("new_password")}
-            </label>
-            <input
-              type="password"
-              {...register("newPassword")}
-              className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-            />
-            {errors.newPassword && (
-              <span className="text-[13px]  text-red-800">
-                {errors.newPassword.message as string}
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col mt-10">
-            <label className="font-bold text-lg text-gray-700">
-              {t("confirm_password")}
-            </label>
-            <input
-              type="password"
-              {...register("confirmPassword")}
-              className="mt-3 text-sm font-semibold text-gray-600 focus:outline-none border-b-2 border-b-gray-500 bg-card"
-            />
-            {errors.confirmPassword && (
-              <span className="text-[13px]  text-red-800">
-                {errors.confirmPassword.message as string}
-              </span>
-            )}
-          </div>
-          <div className="flex justify-center mt-3">
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="bg-text  hover:cursor p-3 rounded-sm text-black bg-gray-400  hover:bg-gray-300 hover:text-black m-4 w-fit"
-            >
-              {t("update")}
-            </button>
-          </div>
+        <div className="flex justify-end pt-6 border-t">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={`w-full md:w-auto px-6 py-3 rounded-lg text-white font-semibold transition ${
+              isSubmitting
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-blue-600 hover:bg-blue-700 shadow-sm"
+            }`}
+          >
+            {isSubmitting ? t("updating...") : t("update_password")}
+          </button>
         </div>
       </form>
+
       {showAlert && (
-        <CustomAlert
-          message={message}
-          onClose={() => {
-            setShowAlert(false);
-            Setmessage("");
-          }}
-        />
+        <div className="fixed bottom-4 right-4 z-50">
+          <CustomAlert
+            message={message}
+            onClose={() => {
+              setShowAlert(false);
+              setMessage("");
+            }}
+          />
+        </div>
       )}
     </div>
   );
 };
+
+const PasswordInput = ({ label, error, ...rest }: any) => (
+  <div className="flex flex-col">
+    <label className="font-medium text-sm text-gray-700 mb-1">{label}</label>
+    <input
+      type="password"
+      {...rest}
+      className="p-3 border border-gray-300 rounded-lg text-sm text-gray-800 focus:ring-blue-500 focus:border-blue-500"
+    />
+    {error && <span className="text-xs text-red-600 mt-1">{error}</span>}
+  </div>
+);
 
 export default ManagePassword;

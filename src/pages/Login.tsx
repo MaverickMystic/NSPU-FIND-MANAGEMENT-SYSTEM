@@ -1,17 +1,20 @@
 import supabase from "../database/supabase_client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { FaGoogle, FaFacebookF } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import { LoginForm, LoginSchema } from "../schema/inputSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import CustomAlert from "../components/CustomAlert";
+import dayBg from "../../public/nspurealbg.jpg";
+import nightBg from "../../public/nspubg.jpg";
 
 const Login = () => {
   const [status, setStatus] = useState("");
   const [message, Setmessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const navigate = useNavigate();
+  const [backgroundImage, setBackgroundImage] = useState(dayBg); 
   const {
     handleSubmit,
     register,
@@ -19,7 +22,16 @@ const Login = () => {
   } = useForm<LoginForm>({
     resolver: zodResolver(LoginSchema),
   });
+    useEffect(() => {
+      const hour = new Date().getHours();
 
+      // Day = 6AM to 6PM
+      if (hour >= 6 && hour < 18) {
+        setBackgroundImage(dayBg);
+      } else {
+        setBackgroundImage(nightBg);
+      }
+    }, []);
   const onSubmit: SubmitHandler<LoginForm> = async (data) => {
     setStatus("Logging into your account");
 
@@ -27,6 +39,9 @@ const Login = () => {
       email: data.email,
       password: data.password,
     });
+
+
+
 
     if (error) {
       setStatus("");
@@ -40,10 +55,13 @@ const Login = () => {
   };
 
   return (
-    <div className="bg-white w-full h-screen ">
+    <div
+      className="w-full h-screen bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url(${backgroundImage})` }}
+    >
       <div className="flex justify-center items-center h-screen">
         {/* wholecontainer - reduced height */}
-        <div className="bg-blue-300 max-w-[700px] h-[420px] w-[95%] flex flex-col shadow-xl shadow-gray-400 justify-between">
+        <div className="backdrop-blur-sm hover:backdrop-blur-md bg-white/30 p-6 rounded-xl max-w-[700px] h-[420px] w-[95%] flex flex-col shadow-xl shadow-gray-400 justify-between">
           {/* header */}
           <div>
             <h1 className="font-bold font-pixel text-xl m-2">NSPU</h1>
@@ -55,7 +73,7 @@ const Login = () => {
               className="flex flex-col flex-1 h-full justify-between "
             >
               {/* container - reduced internal spacing */}
-              <div className="flex flex-col m-3 p-3 mx-24 mt-12">
+              <div className="flex flex-col m-3 gap-5 p-3 mx-24 mt-12">
                 <input
                   placeholder="Email"
                   type="text"
@@ -111,7 +129,7 @@ const Login = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="bg-text p-5 font-extrabold px-10 hover:bg-bg-button hover:text-black text-white"
+                    className="bg-text p-5 mt-1 font-extrabold px-10 hover:bg-bg-button hover:text-black text-black"
                   >
                     LOG IN
                   </button>

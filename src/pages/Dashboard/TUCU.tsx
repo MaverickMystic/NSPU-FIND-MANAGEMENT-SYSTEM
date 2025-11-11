@@ -1,11 +1,11 @@
 import React from "react";
 import { BiArrowBack } from "react-icons/bi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import CategoryBar from "../../components/categoryBar";
 
 function TUCU() {
   const navigate = useNavigate();
-
+  const {inout}=useParams();
   return (
     <div className="p-4">
       {/* HEADER */}
@@ -19,7 +19,9 @@ function TUCU() {
 
       {/* CATEGORY BAR */}
 
-      <CategoryBar  sender="TUCU" />
+         {
+    inout==="inbox"?  <CategoryBar  sender="TUCU" inbo="inbox"/>:<CategoryBar sender="TUCU" outbo="outbox"/>
+  }
     </div>
   );
 }

@@ -29,22 +29,9 @@ import TUCU from "./pages/Dashboard/TUCU";
 import General from "./pages/Dashboard/General";
 import Local from "./pages/Dashboard/Local";
 import DashboardLayout from "./pages/Dashboard/DashboardLayout";
-
+import Roleredirect from "./components/Roleredirect";
 const router = createHashRouter([
-  {
-    path: "/setting",
-    element: (
-      <ProtectRoute>
-        <Setting />
-      </ProtectRoute>
-    ),
-    children: [
-      { index: true, element: <Profile /> },
-      { path: "manageCategory", element: <ManageCat /> },
-      { path: "manageDepartment", element: <ManageDepartment /> },
-      { path: "manageUser", element: <ManageUser /> },
-    ],
-  },
+
   {
     path: "/login",
     element: <Login />,
@@ -69,21 +56,32 @@ const router = createHashRouter([
       </ProtectRoute>
     ),
     children: [
-      { index: true, element: <Department /> },
+      {index:true,element:<Roleredirect/>},
+      { path: "department", element: <Department /> },
       { path: "inbox", element: <Inbox /> },
       { path: "outbox", element: <OutBox /> },
       { path: "school", element: <School /> },
       { path: "tags", element: <Tags /> },
+       { path: "detail/:id", element: <Detail /> },
+       {
+            path: "setting",
+    children: [
+      { index: true, element: <Profile /> },
+      { path: "manageCategory", element: <ManageCat /> },
+      { path: "manageDepartment", element: <ManageDepartment /> },
+      { path: "manageUser", element: <ManageUser /> },
+    ],
+       },
       { path: "dashboard", element: <DashboardLayout />,children:[
         {index:true , element:<Dashboard/>},
-        {path: "dast", element: <Dast/> },
-        {path:"ministry", element:<Ministry/>},
-        {path:"tucu",element:<TUCU/>},
-        {path:"general",element:<General/>},
-        {path: "local", element: <Local/> }]
+        {path: "dast/:inout", element: <Dast /> },
+        {path:"ministry/:inout", element:<Ministry/>},
+        {path:"tucu/:inout",element:<TUCU/>},
+        {path:"general/:inout",element:<General/>},
+        {path: "local/:inout", element: <Local/> }]
     },
-     { path: "hidden", element: <HiddenFile /> },
-        { path: "detail/:id", element: <Detail /> },
+    
+       
     ],
   },
 ]);

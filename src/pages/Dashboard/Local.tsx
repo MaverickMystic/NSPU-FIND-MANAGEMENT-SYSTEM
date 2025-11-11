@@ -5,9 +5,11 @@ import React, { useState } from 'react'
 import { TbFileSearch } from "react-icons/tb";
 import NewFileBox from '../../components/NewFileBox';
 import DepartmentBar from '../../components/DepartmentBar';
+import { useParams } from 'react-router-dom';
 
 const Local = () => {
   const { isOpen, setOpen } = useBox();
+  const {inout}=useParams();
   return (
     <div>
       {isOpen && <NewFileBox />}

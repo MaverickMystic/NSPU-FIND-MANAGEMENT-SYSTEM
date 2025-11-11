@@ -1,11 +1,11 @@
 import React from "react";
 import { BiArrowBack } from "react-icons/bi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import CategoryBar from "../../components/categoryBar";
 
 function Dast() {
   const navigate = useNavigate();
-
+  const {inout}=useParams();
   return (
     <div className="p-4">
       {/* HEADER */}
@@ -19,7 +19,10 @@ function Dast() {
 
       {/* CATEGORY BAR */}
       {/* Pass which box (inbox/outbox) you want — or leave empty */}
-      <CategoryBar  sender="Dast" />
+  {
+    inout==="inbox"?  <CategoryBar  sender="Dast" inbo="inbox"/>:<CategoryBar sender="Dast" outbo="outbox"/>
+  }
+    
     </div>
   );
 }

@@ -91,7 +91,7 @@ export const updateFileSchema = z.object({
   department_ids: z.array(z.string()).min(1, i18n.t("select_atleast_one_department")),
   duedate: z.string().optional(),
   sender: z.string().optional(),
-  receiver: z.string().optional(),
+  receiver: z.string().optional().nullable(),
   visible: z.boolean(),
   important: z.boolean(),
   inboxoroutbox: z.string(),

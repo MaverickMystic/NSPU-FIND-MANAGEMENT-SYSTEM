@@ -14,6 +14,7 @@ import { useAllUser } from "../hooks/useAllUser";
 import { useTranslation } from "react-i18next";
 import NSPU from "../../public/nspu.png";
 import { useCurrentUser } from "../utils/UserDetailContext";
+import { useUser } from "../hooks/useUser";
 
 
 type FileRow = {
@@ -38,7 +39,7 @@ type InsertFileRow = Omit<FileRow, "id">;
 const NewOutbox = () => {
   const { t } = useTranslation();
   const { isOutOpen, setOutOpen } = useBox();
-
+   const {data:allusers,isLoading:userLoading}=useAllUser();
   const [filePath, setFilePath] = useState<string>("");
   const [filename, setFilename] = useState<string>("");
   const [filetype, setFiletype] = useState<string>("");
@@ -77,7 +78,7 @@ const NewOutbox = () => {
 
   // You can watch department_ids if you want to track them dynamically
  
-  if ( !department|| CategoryLoading)
+  if ( !department|| CategoryLoading ||userLoading)
     return <p className="text-black flex justify-center items-center">Loading...</p>;
   if (Cerror) return <p className="text-red-500">Failed to load data</p>;
 
@@ -86,6 +87,7 @@ const NewOutbox = () => {
     try {
       const path = await window.electronAPI.openFileDialog();
       const fullPath = Array.isArray(path) ? path[0] : path;
+
       if (!fullPath) return;
       setFilePath(fullPath);
 
@@ -133,7 +135,6 @@ const NewOutbox = () => {
       const categoryName =
         Cdata?.find((c: any) => c.id === data.category_id)?.name||"uncategorized" ;
 
-      // Ensure originalName is filename from state (not tuple)
       const originalName = filename || "file";
 
       const uniqueName = `${categoryName}/${Date.now()}_${originalName}`;
@@ -142,10 +143,9 @@ const NewOutbox = () => {
       const mimeType = mime.getType(originalName) || "application/octet-stream";
       const fileBlob = new Blob([new Uint8Array(fileBuffer)], { type: mimeType });
 
-      // Duedate can be null or string - default to null if empty string
+
       const dueDateValue = data.duedate === "" ? null : data.duedate;
 
-      // Upload file to supabase storage
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from("userfile")
         .upload(realName, fileBlob, { upsert: true });
@@ -190,7 +190,25 @@ const NewOutbox = () => {
       refetch?.();
 
       setMessage("File uploaded successfully");
+
       setShowAlert(true);
+
+      if(!userLoading && allusers){
+        const admins=allusers.filter((a)=>a.role=="admin");
+
+        const notifications=admins.map((u: any) => ({
+            file_id: insertData.id,
+            user_id: u.id,
+            newfile: true,
+            is_read: false,
+            one_day: false,
+            two_day: false,
+            three_day: false,
+            four_day: false,
+            five_day: false,
+          }));
+           await supabase.from("notifications").insert(notifications);
+      }
 
       // Optionally close modal after upload
       setOutOpen(false);
