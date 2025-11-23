@@ -17,7 +17,8 @@ import { logout } from "../database/Logout";
 import { useTranslation } from "react-i18next";
 import gsap from "gsap";
 import { useCurrentUser } from "../utils/UserDetailContext";
-
+import profileImg from "../images/user.png";
+import { use } from "i18next";
 type IconType = React.FC<React.SVGProps<SVGSVGElement>>;
 
 const STORAGE_KEY = "nspu_sidebar_width";
@@ -26,9 +27,19 @@ const MAX_WIDTH = 480;
 const DEFAULT_WIDTH = 300;
 
 const SideBar = () => {
+  
   const { isOpen, setOpen } = useBox();
   const { t } = useTranslation();
+ 
   const { name, role, email, avatar_url } = useCurrentUser();
+      const [avatar, setAvatar] = useState<string>(
+   profileImg
+    );
+ useEffect(() => {
+    if (avatar_url) {
+      setAvatar(avatar_url);
+    }}, [avatar_url]);
+ 
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -219,7 +230,7 @@ const SideBar = () => {
 
       {/* User Profile Section */}
       <div className="flex items-center gap-3 text-white mt-4 mb-8 w-full">
-        <img src={avatar_url} alt="" className="w-12 h-12 rounded-full " />
+        <img src={avatar} alt="" className="w-12 h-12 rounded-full bg-white" />
         <div className="flex flex-col truncate">
           <span className="text-lg font-semibold text-white truncate">
             {name || "User"}

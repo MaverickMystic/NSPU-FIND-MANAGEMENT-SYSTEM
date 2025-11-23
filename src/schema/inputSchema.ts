@@ -4,7 +4,7 @@ export const SignUpSchema = z.object({
   name: z
     .string({ message:i18n.t("name_is_required") })
     .nonempty({ message: i18n.t("name_is_required") })
-    .min(3, { message: i18n.t("name_must_be_atleast_3_characters") }),
+    .min(2, { message: i18n.t("name_must_be_atleast_2_characters") }),
   email: z
     .email({ message: i18n.t("enter_valid_email") })
     .nonempty({ message: i18n.t("email_is_required" )}),
@@ -29,7 +29,7 @@ export const newFileSchema = z.object({
   name: z
     .string({ message: i18n.t("name_is_required") })
     .nonempty({ message: i18n.t('name_is_required') })
-    .min(3, { message: i18n.t('name_must_be_atleast_3_characters') })
+    .min(2, { message: i18n.t('name_must_be_atleast_2_characters') })
       .regex(/^\S*$/, i18n.t("name_cannot_contain_whitespace")),
   duedate: z.string().nullable().optional(),
   sender: z.string().nullable().optional(),
@@ -51,7 +51,7 @@ export const UserSchema = z.object({
   name: z
     .string({ message:i18n.t("file_is_required") })
     .nonempty({ message: i18n.t("name_is_required") })
-    .min(3, { message: i18n.t('name_must_be_atleast_3_characters') }),
+    .min(2, { message: i18n.t('name_must_be_atleast_2_characters') }),
   email: z
     .email({ message:i18n.t("enter_valid-email") })
     .nonempty({ message:i18n.t("email_is_required") }),
@@ -85,15 +85,31 @@ export const PasswordSchema = z
 export type password = z.infer<typeof PasswordSchema>;
 
 export const updateFileSchema = z.object({
-  // id: z.string().optional(),
-  name: z.string().min(1, i18n.t('file_name_is_required')),
-  category_id: z.string().min(1, i18n.t('please-choose_category')),
-  department_ids: z.array(z.string()).min(1, i18n.t("select_atleast_one_department")),
-  duedate: z.string().optional(),
-  sender: z.string().optional(),
-  receiver: z.string().optional().nullable(),
-  visible: z.boolean(),
-  important: z.boolean(),
-  inboxoroutbox: z.string(),
+  name: z
+    .string({ message: i18n.t("name_is_required") })
+    .nonempty({ message: i18n.t("name_is_required") })
+    .min(2, { message: i18n.t("name_must_be_atleast_2_characters") })
+    .regex(/^\S*$/, i18n.t("name_cannot_contain_whitespace")),
+  category_id: z
+    .string()
+    .nonempty({ message: i18n.t("please-choose_category") }),
+  department_ids: z.any(), // optional, might be undefined if none selected
+  duedate: z
+    .string()
+    .nullable()
+    .optional()
+    .refine(
+      (val) => {
+        if (!val) return true; // allow empty/null
+        // validate ISO datetime-local format roughly
+        return !isNaN(Date.parse(val));
+      },
+      { message: i18n.t("invalid_date") }
+    ),
+  sender: z.string().nullable().optional(),
+  receiver: z.string().nullable().optional(),
+  visible: z.boolean().optional(),
+  important: z.boolean().optional(),
+  inboxoroutbox: z.string().optional(),
 });
 export type updateFile = z.infer<typeof updateFileSchema>;

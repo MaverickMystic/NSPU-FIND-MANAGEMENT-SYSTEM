@@ -23,11 +23,11 @@ type FileData = {
   category_id: string;
   sender: string;
   receiver: string;
-  department_ids: any;
+  department_ids: string[];
   inboxoroutbox: "inbox" | "outbox";
   created_at: string;
 };
- const imageTypes=["png","jpg","jpeg","gif","webp"];
+
 
 const Detail = () => {
   const { t } = useTranslation();
@@ -43,9 +43,10 @@ const Detail = () => {
   const { data: categoryData, error: categoryError } = useOnlyCategory(
     fileData?.category_id
   );
-  const { data: departmentData, error: departmentError } = useOnlyDepartment([
-    fileData?.department_ids,
-  ]);
+  const { data: departmentData, error: departmentError } = useOnlyDepartment(
+ [ fileData?.department_ids ]
+);
+
   const navigate = useNavigate();
 
 

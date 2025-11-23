@@ -6,12 +6,16 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { AiOutlineDelete } from "react-icons/ai";
 import { BiSolidEdit } from "react-icons/bi";
 import { useTranslation } from "react-i18next";
+import { use } from "i18next";
+import { useBox } from "../utils/FileContext";
+import NewFileBox from "../components/NewFileBox";
 type departmentProps = {
   id: string;
   name: string;
 };
 
 const ManageDepartment = () => {
+  const {isOpen}=useBox();
   const { t } = useTranslation();
   const {
     data: departmentData,
@@ -140,6 +144,7 @@ const ManageDepartment = () => {
   return (
     // Component container with light text colors
     <div className="text-gray-800 p-4 bg-white rounded-lg shadow-md">
+      {isOpen && <NewFileBox/>}
       <div>
         {/* Headings using dark text for light background */}
         <h1 className="font-bold text-xl text-gray-900">{t("manage_departments")}</h1>

@@ -8,8 +8,12 @@ import { useFilesByDate } from "../../hooks/useDueToday";
 
 // Import icons from react-icons
 import { VscFolder } from "react-icons/vsc";
-import { MdInbox, MdSend } from "react-icons/md";
-
+import { MdInbox, MdOutlineNotificationsActive, MdSend } from "react-icons/md";
+import i18n from "../../i18n";
+import { useTranslation } from "react-i18next";
+import { FaRegUserCircle } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import NotiBar from "../../components/NotiBar";
 const folders = [
   { name: "Dast", path: "dast" },
   { name: "Ministry", path: "ministry" },
@@ -19,8 +23,10 @@ const folders = [
 ];
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { selectedDate } = useBox();
+  const today = isToday(selectedDate);
   const { data: dueFiles = [], isLoading } = useFilesByDate(selectedDate);
 
   const [selectedFolder, setSelectedFolder] = useState(null);
@@ -28,15 +34,52 @@ export default function Dashboard() {
   const toggleFolder = (folderPath) => {
     setSelectedFolder(selectedFolder === folderPath ? null : folderPath);
   };
-
+  const toggleLanguage = () => {
+    const currentLang = i18n.language;
+    const newLang = currentLang === "en" ? "mm" : "en";
+    i18n.changeLanguage(newLang);
+  };
   const handleSubFolderClick = (folderPath, subfolder) => {
     navigate(`/dashboard/${folderPath}/${subfolder}`);
   };
-
+  function isToday(date: Date) {
+    const today = new Date();
+    return (
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear()
+    );
+  }
+  const [notiBar, setNotiBar] = useState(false);
   return (
-    <div className="px-4 sm:px-6 py-4 space-y-6">
+    <div className="px-4 sm:px-6 py-4 space-y-6 ">
       {/* DASHBOARD TITLE */}
-      <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Dashboard</h1>
+      <div className="flex justify-between">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
+          Dashboard
+        </h1>
+       <div className="flex items-center gap-3">
+              {/* en and myan  */}
+                <button onClick={toggleLanguage} className="text-blue-600 font-bold text-md hover:bg-blue-50 transition">{t('lang')}</button>
+               <button
+                 onClick={() => setNotiBar(!notiBar)}
+                 className="p-2 rounded-md hover:bg-blue-50 transition"
+                 aria-label="Notifications"
+               >
+                 <MdOutlineNotificationsActive className="text-2xl text-blue-600" />
+               </button>
+   
+               <Link
+                 to={"/setting/"}
+                 className="p-2 rounded-md hover:bg-blue-50 transition"
+                 aria-label="Profile"
+               >
+                 <FaRegUserCircle className="text-2xl text-blue-600" />
+               </Link>
+   
+           
+             </div>
+      </div>
 
       {/* FOLDER GRID */}
       <div>
@@ -49,9 +92,9 @@ export default function Dashboard() {
                 onClick={() => toggleFolder(folder.path)}
               >
                 {/* Folder icon */}
-                <VscFolder className="text-4xl text-blue-500 mr-2 transition-transform duration-200 group-hover:scale-110" />
+                <VscFolder className="text-4xl text-blue-800 mr-2 transition-transform duration-200 group-hover:scale-110" />
 
-                <div className="font-medium text-blue-500 text-sm sm:text-base group-hover:text-blue-600">
+                <div className="font-bold text-blue-800 text-lg  sm:text-base group-hover:text-blue-600">
                   {folder.name}
                 </div>
               </div>
@@ -88,7 +131,9 @@ export default function Dashboard() {
 
       {/* DUE TODAY SECTION */}
       <div>
-        <h2 className="text-md font-semibold mb-3 text-gray-700">Due {selectedDate ? selectedDate.toISOString().split("T")[0] : "Today"} </h2>
+        <h2 className="text-md font-semibold mb-3 text-gray-700">
+          Due {!today ? selectedDate.toISOString().split("T")[0] : "Today"}{" "}
+        </h2>
 
         <div className="grid md:grid-cols-2 gap-4">
           {/* Left side: file cards */}
@@ -111,6 +156,8 @@ export default function Dashboard() {
             <DatePicker />
           </div>
         </div>
+        
+        {notiBar && <NotiBar onClose={() => setNotiBar(!notiBar)} />}
       </div>
     </div>
   );

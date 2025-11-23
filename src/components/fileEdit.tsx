@@ -1,8 +1,6 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useEffect, useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
 import { MdOutlineFileUpload } from "react-icons/md";
-import { updateFile, updateFileSchema } from "../schema/inputSchema";
 import { useBox } from "../utils/FileContext";
 import supabase from "../database/supabase_client";
 import mime from "mime";
@@ -11,6 +9,7 @@ import { useCategory } from "../hooks/useCategory";
 import { useDepartment } from "../hooks/useDepartment";
 import CustomAlert from "./CustomAlert";
 import { useTranslation } from "react-i18next";
+
 type FileRow = {
   id: string;
   name: string;
@@ -33,14 +32,15 @@ type FileEditProps = {
 
 const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
   const { t } = useTranslation();
+
+  // Zod removed → no resolver, no generic type
   const {
     register,
     setValue,
     handleSubmit,
     watch,
-    formState: { errors, isLoading },
-  } = useForm<updateFile>({
-    resolver: zodResolver(updateFileSchema),
+    formState: { isSubmitting }, // use isSubmitting instead of errors
+  } = useForm({
     defaultValues: {
       name: file.name,
       category_id: file.category_id,
@@ -55,43 +55,61 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
       inboxoroutbox: file.inboxoroutbox,
     },
   });
+
   const [message, Setmessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
+
   const selectedDepartments: string[] = (watch("department_ids") || []) as string[];
+
   const { data: Cdata, error: Cerror, isLoading: CategoryLoading } = useCategory();
   const { data: Ddata, error: Derror, isLoading: Dloading } = useDepartment();
+
   const [isDropdownOpen, setDropdownOpen] = useState(false);
 
-  const onSubmit: SubmitHandler<updateFile> = async (data) => {
-    const { data: UpdateData, error: UpdateError } = await supabase
-      .from("files")
-      .update({
-        name: data.name,
-        category_id: data.category_id,
-        department_ids: data.department_ids,
-        duedate: data?.duedate || null,
-        sender: data?.sender,
-        receiver: data.receiver,
-        visible: data.visible,
-        important: data.important,
-        inboxoroutbox: data.inboxoroutbox,
-      })
-      .eq("id", file.id);
-    if (UpdateError) {
-      Setmessage("Something went wrong");
-      setShowAlert(true);
-      return;
-    }
-    Setmessage("Updated Successfully");
+  // No SubmitHandler<updateFile> → now plain async function
+ const onSubmit = async (data: any) => {
+  const { error: UpdateError } = await supabase
+    .from("files")
+    .update({
+      name: data.name,
+      category_id: data.category_id,
+      department_ids: data.department_ids,
+      duedate: data?.duedate || null,
+      sender: data?.sender,
+      receiver: data.receiver,
+      visible: data.visible,
+      important: data.important,
+      inboxoroutbox: data.inboxoroutbox,
+    })
+    .eq("id", file.id);
+
+  if (UpdateError) {
+    Setmessage("Something went wrong");
     setShowAlert(true);
+
+    // ❗ Optionally hide after 2 seconds
+    setTimeout(() => setShowAlert(false), 2000);
+    return;
+  }
+
+  Setmessage("Updated Successfully");
+  setShowAlert(true);
+
+  // 👇 Wait 1.5–2 sec, then close modal
+  setTimeout(() => {
+    setShowAlert(false);
     onClose();
-  };
+  }, 1500); // adjust timing as you like (1000–2000ms)
+};
+
 
   if (Dloading || CategoryLoading)
     return (
       <p className="text-black flex justify-center items-center">Loading...</p>
     );
-  if (Derror || Cerror) return <p className="text-red-500">Failed to load data</p>;
+
+  if (Derror || Cerror)
+    return <p className="text-red-500">Failed to load data</p>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6">
@@ -101,7 +119,7 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
         aria-label="Edit file"
         className="w-full max-w-3xl rounded-lg shadow-2xl overflow-hidden"
       >
-        {/* Blue header to match NewFileBox */}
+        {/* Blue header */}
         <div className="flex items-center justify-between px-6 py-4 bg-blue-600">
           <h3 className="text-lg font-semibold text-white">{t("edit_file")}</h3>
           <div className="flex items-center gap-3">
@@ -112,21 +130,14 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
               <option value="inbox">{t("inbox_file")}</option>
               <option value="outbox">{t("outbox_file")}</option>
             </select>
-            <button
-              aria-label="Close"
-              onClick={onClose}
-              className="text-white text-xl"
-            >
+            <button aria-label="Close" onClick={onClose} className="text-white text-xl">
               ✕
             </button>
           </div>
         </div>
 
-        {/* White body card */}
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="bg-white px-8 py-6 grid grid-cols-1 gap-5"
-        >
+        {/* form */}
+        <form onSubmit={handleSubmit(onSubmit)} className="bg-white px-8 py-6 grid grid-cols-1 gap-5">
           <div>
             <label className="text-sm font-medium text-slate-700">{t("file_name")}</label>
             <input
@@ -135,11 +146,6 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
               className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
               placeholder="Enter file name"
             />
-            {errors.name && (
-              <div className="text-xs text-red-600 mt-1">
-                {errors.name.message as string}
-              </div>
-            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -156,11 +162,6 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
                   </option>
                 ))}
               </select>
-              {errors.category_id && (
-                <div className="text-xs text-red-600 mt-1">
-                  {errors.category_id.message as string}
-                </div>
-              )}
             </div>
 
             <div>
@@ -169,7 +170,7 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
                 <button
                   type="button"
                   onClick={() => setDropdownOpen(!isDropdownOpen)}
-                  className="w-full text-left rounded px-3 py-2 border border-black/20  bg-white text-slate-800 text-sm"
+                  className="w-full text-left rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
                 >
                   {selectedDepartments.length > 0
                     ? selectedDepartments
@@ -188,10 +189,7 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
                         onClick={() => {
                           const current = selectedDepartments;
                           if (current.includes(dept.id)) {
-                            setValue(
-                              "department_ids",
-                              current.filter((id) => id !== dept.id)
-                            );
+                            setValue("department_ids", current.filter((id) => id !== dept.id));
                           } else {
                             setValue("department_ids", [...current, dept.id]);
                           }
@@ -203,55 +201,40 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
                   </div>
                 )}
               </div>
-              {errors.department_ids && (
-                <div className="text-xs text-red-600 mt-1">
-                  {errors.department_ids.message as string}
-                </div>
-              )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-slate-700">{t("due_date")+t("optional")}</label>
+              <label className="text-sm font-medium text-slate-700">{t("due_date") + t("optional")}</label>
               <input
                 type="datetime-local"
                 {...register("duedate")}
                 className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
               />
-              {errors.duedate && (
-                <div className="text-xs text-red-600 mt-1">
-                  {errors.duedate.message as string}
-                </div>
-              )}
             </div>
 
-            <div>
-              <label className="text-sm font-medium text-slate-700">{t("sender")+t("optional")}</label>
-              <input
-                {...register("sender")}
-                type="text"
-                className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
-              />
-              {errors.sender && (
-                <div className="text-xs text-red-600 mt-1">
-                  {errors.sender.message as string}
-                </div>
-              )}
-            </div>
+        <div>
+      <label className="text-sm font-medium text-slate-700">{t("sender") + t("optional")}</label>
+      <select
+        {...register("sender")}
+        className="mt-2 w-full rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
+      >
+        <option value="">{t("choose_sender") || "Choose Sender"}</option>
+        <option value="Dast">Dast</option>
+        <option value="Ministry">Ministry</option>
+        <option value="TUCU">TU/CU</option>
+        <option value="General">General</option>
+        <option value="Local">Local</option>
+      </select>
+    </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 items-center">
-       
-
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium text-slate-700">{t("mark_as_important")}</label>
-                <input
-                  {...register("important")}
-                  type="checkbox"
-                  className="scale-110 accent-blue-600"
-                />
+                <input type="checkbox" {...register("important")} className="scale-110 accent-blue-600" />
               </div>
             </div>
           </div>
@@ -266,9 +249,10 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
             </button>
             <button
               type="submit"
+              disabled={isSubmitting}
               className="px-5 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 text-sm"
             >
-              Update
+              {isSubmitting ? "Updating..." : "Update"}
             </button>
           </div>
         </form>
@@ -279,9 +263,7 @@ const FileEdit = ({ file, onClose, fileId }: FileEditProps) => {
             onClose={() => {
               setShowAlert(false);
               Setmessage("");
-              if (message === "Updated Successfully") {
-                onClose();
-              }
+           
             }}
           />
         )}

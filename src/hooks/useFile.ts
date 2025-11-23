@@ -18,9 +18,9 @@ export const useFile = (filters:FileFilters = {}, page = 1, limit = 10) => {
     queryFn: async () => {
       let query = supabase.from("files").select("*", { count: "exact" });
 
-      if (filters.department) {
-        query = query.contains("department_ids", [filters.department]);
-      } 
+  if (filters.department && filters.department.trim() !== "") {
+  query = query.contains("department_ids", [filters.department]);
+}
 
       if (filters.inbox) {
         query = query.eq("inboxoroutbox", "inbox");

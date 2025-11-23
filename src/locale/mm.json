@@ -92,7 +92,8 @@
     "is_added_to_your_department":"ကို သင့်ဌာနသို့ ထည့်သွင်းခဲ့သည်",
     "is_about_to_due_in_less_than_1_day":"သည် ၁ ရက်အတွင်း အကြောင်းပြန်ရန်လိုအပ်သည်",
     "lang":"မြန်",
-    "manage_password":"စကားဝှက် ပြောင်းရန်",
-    "select_image":"ပရိုဖိုင် ရွေးချယ်ပါ"
+    "manage_password":"စကားဝှက် ပြင်ဆင်ရန်",
+    "select_image":"ပရိုဖိုင် ရွေးချယ်ပါ",
+    "update_password":"စကားဝှက် ပြောင်းရန်"
 
 }

@@ -11,6 +11,7 @@ const Setting = () => {
  
       {/* Main Content */}
       <div className="flex-1 bg-white overflow-auto p-4">
+        
         <NavBar/>
         <Outlet />
       </div>

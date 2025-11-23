@@ -8,6 +8,8 @@ import supabaseAdmin from "../database/supabase_admin";
 import CustomAlert from "../components/CustomAlert";
 import { useTranslation } from "react-i18next";
 import profileImg from "../images/user.png"; // Assuming a default user image exists at this path
+import { useBox } from "../utils/FileContext";
+import NewFileBox from "../components/NewFileBox";
 
 const ManageUser = () => {
   const { t } = useTranslation();
@@ -26,7 +28,7 @@ const ManageUser = () => {
     refetch: DepartRefresh,
   } = useDepartment();
   const { data: ownData, isLoading: ownLoading } = useUser();
-
+ const {isOpen}=useBox();
   if (UserLoading)
     return (
       <p className="text-gray-700 flex justify-center items-center p-8">
@@ -109,6 +111,7 @@ const ManageUser = () => {
 
   return (
     <div className="p-4 bg-white rounded-xl shadow-lg min-h-[400px]">
+      {isOpen && <NewFileBox/>}
       <div>
         <h1 className="font-bold text-xl text-gray-900">{t("manage_users")}</h1>
         <h1 className="text-sm font-light mt-2 text-gray-600">

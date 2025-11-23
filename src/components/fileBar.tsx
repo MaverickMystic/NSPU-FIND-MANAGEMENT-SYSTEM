@@ -242,7 +242,7 @@ const FileBar = ({
                       handleImportant(n.id, !!n.important);
                     }}
                     className={`ms-2 cursor-pointer text-base ${
-                      n.important ? "text-yellow-400" : "text-gray-400"
+                      n.important ? "text-yellow-400" : "text-white"
                     }`}
                   />
                 </div>

@@ -93,6 +93,7 @@
     "is_about_to_due_in_less_than_1_day":" is about to due in less than 1 day",
     "lang":"En",
     "manage_password":"Manage Password",
-    "select_image":"Select Image"
+    "select_image":"Select Image",
+    "update_password":"Update"
 
 }

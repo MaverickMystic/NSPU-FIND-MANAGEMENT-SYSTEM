@@ -273,7 +273,7 @@ clearInterval(newfileInterval);
 
       {/* Main Content */}
       <div className="flex-1 bg-white overflow-auto no-scrollbar p-4">
-        {(location.pathname!=="/dashboard" && location.pathname!=="/setting/" && location.pathname !=="/setting/manageCategory" && location.pathname!=="/setting/manageDepartment" && location.pathname!=="/setting/manageUser") && <Nav/>}
+        {(location.pathname!=="/dashboard" && location.pathname!=="/setting/" && location.pathname !=="/setting/manageCategory" && location.pathname!=="/setting/manageDepartment" && location.pathname!=="/setting/manageUser" && location.pathname!=="/dashboard/local/inbox" && location.pathname!=="/dashboard/local/outbox") && <Nav/>}
         <Outlet />
       </div>
     </div>

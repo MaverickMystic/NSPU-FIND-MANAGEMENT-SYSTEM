@@ -300,38 +300,65 @@ const NewFileBox = () => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium text-slate-700">{t("file_department")}</label>
-              {selectedInOut === "school" ? (
-                <div className="mt-2 rounded px-3 py-2 bg-blue-50 text-sm text-blue-700">{t("all_departments")}</div>
-              ) : (
-                <div className="relative mt-2">
-                  <button
-                    type="button"
-                    onClick={() => setDropdownOpen(!isDropdownOpen)}
-                    className="w-full text-left rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
-                  >
-                    {selectedDepartments.length > 0
-                      ? selectedDepartments.map((id) => Ddata.find((d: any) => d.id === id)?.name).join(", ")
-                      :t("select_department") }
-                  </button>
-                  {isDropdownOpen && (
-                    <div className="absolute z-20 mt-2 w-full bg-white border border-black/20 rounded shadow max-h-48 overflow-y-auto">
-                      {Ddata?.map((dept: any) => (
-                        <div
-                          key={dept.id}
-                          className={`px-3 py-2 text-sm cursor-pointer ${selectedDepartments.includes(dept.id) ? "bg-blue-50" : ""}`}
-                          onClick={() => {
-                            const current = selectedDepartments;
-                            if (current.includes(dept.id)) setValue("department_ids", current.filter((id) => id !== dept.id));
-                            else setValue("department_ids", [...current, dept.id]);
-                          }}
-                        >
-                          {dept.name}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+        {selectedInOut === "school" ? (
+  <div className="mt-2 rounded px-3 py-2 bg-blue-50 text-sm text-blue-700">{t("all_departments")}</div>
+) : (
+  <div className="relative mt-2">
+    <button
+      type="button"
+      onClick={() => setDropdownOpen(!isDropdownOpen)}
+      className="w-full text-left rounded px-3 py-2 border border-black/20 bg-white text-slate-800 text-sm"
+    >
+      {selectedDepartments.length > 0
+        ? selectedDepartments.map((id) => Ddata.find((d: any) => d.id === id)?.name).join(", ")
+        : t("select_department")}
+    </button>
+
+    {isDropdownOpen && (
+      <div className="absolute z-20 mt-2 w-full bg-white border border-black/20 rounded shadow max-h-48 overflow-y-auto">
+        {/* ✅ Select All Option */}
+        <div
+          className={`px-3 py-2 text-sm font-semibold cursor-pointer border-b ${
+            selectedDepartments.length === Ddata.length ? "bg-blue-100 text-blue-700" : ""
+          }`}
+          onClick={() => {
+            if (selectedDepartments.length === Ddata.length) {
+              // Unselect all
+              setValue("department_ids", []);
+            } else {
+              // Select all
+              const allIds = Ddata.map((dept: any) => dept.id);
+              setValue("department_ids", allIds);
+            }
+          }}
+        >
+          {selectedDepartments.length === Ddata.length
+            ? t("unselect_all")
+            : t("select_all")}
+        </div>
+
+        {/* Individual Departments */}
+        {Ddata?.map((dept: any) => (
+          <div
+            key={dept.id}
+            className={`px-3 py-2 text-sm cursor-pointer ${
+              selectedDepartments.includes(dept.id) ? "bg-blue-50" : ""
+            }`}
+            onClick={() => {
+              const current = selectedDepartments;
+              if (current.includes(dept.id))
+                setValue("department_ids", current.filter((id) => id !== dept.id));
+              else setValue("department_ids", [...current, dept.id]);
+            }}
+          >
+            {dept.name}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+)}
+
               {errors.department_ids && <div className="text-xs text-red-600 mt-1">{errors.department_ids.message as string}</div>}
             </div>
 

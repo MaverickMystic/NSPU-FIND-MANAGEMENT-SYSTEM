@@ -10,8 +10,11 @@ import { useEffect, useState } from "react";
 import CustomAlert from "../components/CustomAlert";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useBox } from "../utils/FileContext";
+import NewFileBox from "../components/NewFileBox";
 
 const Profile = () => {
+  const{isOpen}=useBox();
   const { t } = useTranslation();
   const { data: UserData, refetch } = useUser();
   const { data: Ddata } = useDepartment();
@@ -156,6 +159,7 @@ const Profile = () => {
 
   return (
     <div className="p-6 md:p-10 bg-gray-50 min-h-screen">
+      {isOpen && <NewFileBox />}
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
           {/* Avatar Card */}

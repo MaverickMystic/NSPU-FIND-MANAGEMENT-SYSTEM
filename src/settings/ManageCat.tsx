@@ -6,12 +6,15 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { AiOutlineDelete } from "react-icons/ai";
 import { BiSolidEdit } from "react-icons/bi";
 import { useTranslation } from "react-i18next";
+import { useBox } from "../utils/FileContext";
+import NewFileBox from "../components/NewFileBox";
 type categoryProps = {
   id?: string;
   name?: string;
 };
 
 const ManageCat = () => {
+  const {isOpen}=useBox();
   const { t } = useTranslation();
   const {
     data: CategoryData,
@@ -141,6 +144,7 @@ const ManageCat = () => {
   return (
 
     <div className="text-gray-800 p-4 bg-white rounded-lg">
+      {isOpen && <NewFileBox/>}
       <div>
         {/* Changed heading text color to a darker tone */}
         <h1 className="font-bold text-xl text-gray-900">{t("manage_categories")}</h1>

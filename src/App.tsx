@@ -30,6 +30,7 @@ import General from "./pages/Dashboard/General";
 import Local from "./pages/Dashboard/Local";
 import DashboardLayout from "./pages/Dashboard/DashboardLayout";
 import Roleredirect from "./components/Roleredirect";
+import LocalForEach from "./pages/Dashboard/LocalForEach";
 const router = createHashRouter([
 
   {
@@ -78,7 +79,9 @@ const router = createHashRouter([
         {path:"ministry/:inout", element:<Ministry/>},
         {path:"tucu/:inout",element:<TUCU/>},
         {path:"general/:inout",element:<General/>},
-        {path: "local/:inout", element: <Local/> }]
+        {path: "local/:inout", element: <Local/>},
+         { path: "local/:inout/foreach/:id", element: <LocalForEach /> },
+      ]
     },
     
        

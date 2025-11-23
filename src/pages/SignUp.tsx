@@ -21,14 +21,10 @@ const SignUp = () => {
     formState: { errors, isSubmitting },
   } = useForm<SignUpForm>({ resolver: zodResolver(SignUpSchema) });
 
-  // 🕐 Background based on time (same as Login)
+  // 🌇 Background change based on time
   useEffect(() => {
     const hour = new Date().getHours();
-    if (hour >= 6 && hour < 18) {
-      setBackgroundImage(dayBg);
-    } else {
-      setBackgroundImage(nightBg);
-    }
+    setBackgroundImage(hour >= 6 && hour < 18 ? dayBg : nightBg);
   }, []);
 
   // 🧩 Form Submission
@@ -57,9 +53,7 @@ const SignUp = () => {
       const { data: authData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
-        options: {
-          data: { name: data.name },
-        },
+        options: { data: { name: data.name } },
       });
 
       if (error || !authData.user) {
@@ -83,7 +77,7 @@ const SignUp = () => {
       setMessage("Signup successful!");
       setShowAlert(true);
       setStatus("Account created");
-    } catch (err) {
+    } catch {
       setMessage("Something went wrong");
       setShowAlert(true);
     }
@@ -94,25 +88,25 @@ const SignUp = () => {
       className="w-full h-screen bg-cover bg-center bg-no-repeat"
       style={{ backgroundImage: `url(${backgroundImage})` }}
     >
-      <div className="flex justify-center items-center h-screen">
-        {/* Glass Box */}
-        <div className="backdrop-blur-md bg-white/30 hover:bg-white/40 border border-white/30 p-8 rounded-2xl shadow-2xl max-w-[700px] w-[90%] h-auto flex flex-col justify-between transition-all">
-          {/* Title */}
-          <h1 className="font-bold font-pixel text-2xl text-center tracking-wide text-black mb-4">
+      <div className="flex justify-center items-start h-screen pt-8 sm:pt-12">
+        {/* Glass Box - compact + higher */}
+        <div className="backdrop-blur-sm hover:backdrop-blur-md bg-white/30 p-4 rounded-xl max-w-[450px] w-[90%] min-h-[320px] flex flex-col shadow-xl shadow-gray-400 justify-between transition-all">
+          {/* Header */}
+          <h1 className="font-bold font-pixel text-lg text-center m-2">
             NSPU
           </h1>
 
           {/* Form */}
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col flex-1 justify-center px-6 md:px-16 gap-8"
+            className="flex flex-col gap-4 p-2 sm:px-10 mt-4"
           >
             <div className="flex flex-col">
               <input
                 type="text"
                 placeholder="Username"
                 {...register("name")}
-                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-2 transition-all"
+                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-1 transition-all"
               />
               {errors.name && (
                 <span className="text-sm text-red-700 mt-1">
@@ -126,7 +120,7 @@ const SignUp = () => {
                 type="text"
                 placeholder="Email"
                 {...register("email")}
-                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-2 transition-all"
+                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-1 transition-all"
               />
               {errors.email && (
                 <span className="text-sm text-red-700 mt-1">
@@ -140,7 +134,7 @@ const SignUp = () => {
                 type="password"
                 placeholder="Password"
                 {...register("password")}
-                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-2 transition-all"
+                className="border-b-2 placeholder:text-black text-black bg-transparent focus:outline-none border-b-black focus:border-b-blue-500 py-1 transition-all"
               />
               {errors.password && (
                 <span className="text-sm text-red-700 mt-1">
@@ -148,6 +142,10 @@ const SignUp = () => {
                 </span>
               )}
             </div>
+
+            {status && (
+              <p className="font-light text-white text-sm mt-1">{status}</p>
+            )}
 
             <button
               type="submit"
@@ -159,9 +157,12 @@ const SignUp = () => {
           </form>
 
           {/* Footer */}
-          <div className="text-center text-black mt-4">
+          <div className="text-center text-black mt-3 text-sm">
             Already have an account?{" "}
-            <Link to="/login" className="font-bold underline hover:text-blue-600">
+            <Link
+              to="/login"
+              className="font-bold underline hover:text-blue-600"
+            >
               LOG IN
             </Link>
           </div>

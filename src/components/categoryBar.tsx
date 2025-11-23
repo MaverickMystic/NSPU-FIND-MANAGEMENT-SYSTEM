@@ -7,9 +7,10 @@ type CategoryBarProps = {
   inbo?: string;
   outbo?: string;
   sender?:string;
+  department?:string;
 };
 
-const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo,sender }) => {
+const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo,sender,department }) => {
   const { t } = useTranslation();
   const [filter, setFilter] = useState<string>("all");
   const { data, error, isLoading } = useCategory();
@@ -26,6 +27,7 @@ const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo,sender }) => {
 
   return (
     <div className="w-full mt-4">
+      
       <div
         role="tablist"
         aria-label="Categories"
@@ -77,7 +79,7 @@ const CategoryBar: React.FC<CategoryBarProps> = ({ inbo, outbo,sender }) => {
         inbox={inbo}
         outbox={outbo}
         category={Userdata?.category_id}
-       department={Userdata?.role === "admin" ? undefined : Userdata?.department_id}
+       department={department}
         sender={sender}
       />
     </div>
